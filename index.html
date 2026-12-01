@@ -11,9 +11,6 @@
 
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <!-- Bootstrap 5 CSS CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
@@ -21,9 +18,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-
-    <!-- SheetJS (xlsx): dimuat lazy saat Export Excel diklik -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- FIREBASE COMPAT SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -38,23 +33,19 @@
             theme: {
                 extend: {
                     colors: {
+                        ink: '#0E1A2B',
+                        safety: '#F5B301',
                         md3: {
-                            primary: '#005AC1',
-                            onPrimary: '#FFFFFF',
-                            primaryContainer: '#D3E4FF',
-                            surface: '#FDFBFF',
-                            surfaceVariant: '#E1E2EC',
-                            outline: '#74777F',
-                            error: '#BA1A1A'
+                            primary: '#134FC4',
+                            primaryContainer: '#DCE6FB',
+                            surface: '#F3F5F9',
+                            outline: '#6B7480'
                         }
                     },
                     fontFamily: {
-                        sans: ['Roboto', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
                     },
                     borderRadius: {
-                        'md3-sm': '8px',
-                        'md3-md': '12px',
-                        'md3-lg': '28px',
                         'md3-full': '9999px',
                     }
                 }
@@ -64,25 +55,35 @@
     <style>
         [x-cloak] { display: none !important; }
         @media print {
-            .no-print, header, nav, .modal-backdrop, .pagination-controls { display: none !important; }
+            .no-print, header, nav, aside, .pagination-controls { display: none !important; }
             .print-only { display: block !important; }
+            .app-shell { padding-left: 0 !important; }
             body, main { background: white !important; color: black !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; overflow: visible !important; }
-            .print-card { border: 1px solid #94a3b8 !important; box-shadow: none !important; padding: 12px !important; margin-bottom: 12px !important; break-inside: avoid; page-break-inside: avoid; }
             @page { size: A4 portrait; margin: 0.8cm; }
             table { width: 100% !important; border-collapse: collapse !important; }
         }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .border-double-custom { border-bottom: 3px solid black; position: relative; }
         .border-double-custom::after { content: ''; display: block; border-bottom: 1px solid black; margin-top: 2px; }
-        .md3-elevation-1 { box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3); }
-    </style>
+        /* Penanda bengkel: garis peringatan di tepi atas aplikasi */
+        .hazard { background: repeating-linear-gradient(-45deg, #F5B301 0 10px, #0E1A2B 10px 20px); }
+        :focus-visible { outline: 2px solid #134FC4; outline-offset: 2px; }
+        aside :focus-visible { outline-color: #F5B301; }
+        /* Cegah iOS memperbesar layar saat mengisi form di HP */
+        @media (max-width: 639px) {
+            input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+        }
+        </style>
 </head>
-<body class="bg-md3-surface text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-md3-primaryContainer selection:text-md3-primary" x-data="tsmApp()" x-init="initApp()">
+<body class="bg-md3-surface text-slate-800 font-sans min-h-screen antialiased selection:bg-md3-primaryContainer selection:text-md3-primary" x-data="tsmApp()" x-init="initApp()">
 
 <!-- TOAST NOTIFICATION -->
-<div x-show="$store.toast && $store.toast.show" x-transition class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-[70] p-4 rounded-2xl shadow-xl flex items-center space-x-3 text-white border no-print"
+<div x-show="$store.toast && $store.toast.show" x-transition class="fixed bottom-24 left-4 right-4 lg:left-auto lg:bottom-6 lg:right-6 lg:max-w-sm z-[70] p-4 rounded-2xl shadow-xl flex items-center space-x-3 text-white border no-print"
      :class="$store.toast.type === 'success' ? 'bg-emerald-700 border-emerald-600' : 'bg-red-700 border-red-600'" x-cloak>
     <i class="text-xl" :class="$store.toast.type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'"></i>
     <div>
@@ -97,13 +98,13 @@
     <!-- LAYAR LOADING DENGAN TIMEOUT SAFETY & TOMBOL LEWATI MANUAL -->
     <div x-show="!authCheckComplete" class="fixed inset-0 flex flex-col items-center justify-center bg-md3-surface z-50" x-cloak>
         <div class="w-12 h-12 border-4 border-slate-200 border-t-md3-primary rounded-full animate-spin"></div>
-        <p class="mt-4 text-sm font-bold text-slate-500 animate-pulse">Memuat Aplikasi Bengkel TSM...</p>
+        <p class="mt-4 text-sm font-bold text-slate-500">Memuat Aplikasi Bengkel TSM...</p>
         <button @click="authCheckComplete = true; cloudStatus = 'error';" class="mt-6 text-xs text-md3-primary font-bold underline hover:text-blue-800 bg-blue-50 px-4 py-2 rounded-full border border-blue-200 transition">Lewati jika memuat terlalu lama</button>
     </div>
 
     <!-- HALAMAN LOGIN UTAMA (FULL SCREEN) -->
     <div x-cloak x-show="!isAuthenticated && authCheckComplete" class="fixed inset-0 flex items-center justify-center bg-slate-50 z-40 p-4">
-        <div class="bg-white rounded-[32px] max-w-md w-full p-8 md:p-10 shadow-2xl border border-md3-surfaceVariant text-center space-y-6">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 md:p-10 shadow-2xl border border-slate-200 text-center space-y-6">
             <div class="flex justify-center space-x-3">
                 <div class="h-16 w-16 flex items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-sm border border-slate-100">
                     <img :src="LOGO.sekolah" alt="Logo Stemsago" class="max-h-full max-w-full object-contain" @error="$event.target.src = defaultLogo">
@@ -141,124 +142,201 @@
     </div>
 
     <!-- APLIKASI UTAMA (SETELAH LOGIN) -->
-    <div x-cloak x-show="isAuthenticated && authCheckComplete" class="flex flex-col min-h-screen w-full">
+    <div x-cloak x-show="isAuthenticated && authCheckComplete" class="app-shell min-h-screen w-full lg:pl-64">
         
-        <!-- HEADER MD3 STYLE -->
-        <header class="bg-white border-b border-md3-surfaceVariant sticky top-0 z-30 no-print md3-elevation-1">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between h-16 sm:h-20">
-                    
-                    <div class="flex items-center space-x-2 sm:space-x-4 min-w-0">
-                        <div class="flex items-center space-x-1 sm:space-x-3 bg-md3-surfaceVariant/40 p-1 sm:p-1.5 rounded-2xl border border-md3-surfaceVariant shrink-0">
-                            <div class="h-8 w-8 sm:h-12 sm:w-12 flex items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm">
-                                <img :src="LOGO.sekolah" alt="Logo TSM" class="max-h-full max-w-full object-contain" @error="$event.target.src = defaultLogo">
-                            </div>
-                            <div class="h-6 sm:h-8 w-px bg-slate-300"></div>
-                            <div class="h-8 w-8 sm:h-12 sm:w-12 flex items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm">
-                                <img :src="LOGO.tsm" alt="Logo Bengkel TSM" class="max-h-full max-w-full object-contain" @error="$event.target.src = defaultLogo">
-                            </div>
-                        </div>
+        <div class="hazard no-print fixed top-0 inset-x-0 h-1 z-40"></div>
 
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center space-x-2">
-                                <span class="bg-md3-primaryContainer text-md3-primary text-[9px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-md3-full tracking-wide uppercase shrink-0" x-text="settings.singkatanBengkel || 'TSM STEMSAGO'">TSM STEMSAGO</span>
-                                <span class="text-[10px] sm:text-xs text-md3-outline hidden md:inline truncate" x-text="settings.namaKejuruan || 'Teknik Sepeda Motor'">Auto Service</span>
-                            </div>
-                            <h1 class="text-xs sm:text-lg font-bold tracking-tight text-slate-900 leading-tight truncate w-full max-w-[130px] sm:max-w-md" x-text="settings.namaAplikasi || 'SISTEM MANAJEMEN BENGKEL TSM'">SISTEM MANAJEMEN BENGKEL TSM</h1>
-                            <p class="text-[9px] sm:text-xs text-md3-outline hidden sm:block truncate" x-text="settings.namaSekolah || 'SMK NEGERI 1 GOMBONG'">SMK NEGERI 1 GOMBONG</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
-                        <div class="hidden lg:flex items-center space-x-1.5 px-3 py-1.5 rounded-md3-full text-[11px] font-medium border shadow-sm"
-                             :class="cloudStatus === 'connected' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (cloudStatus === 'error' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-700 border-amber-200')">
-                            <span class="w-2 h-2 rounded-md3-full" :class="cloudStatus === 'connected' ? 'bg-emerald-500 animate-pulse' : (cloudStatus === 'error' ? 'bg-red-500' : 'bg-amber-500 animate-bounce')"></span>
-                            <span x-text="cloudStatus === 'connected' ? 'Sinkron (Online)' : (cloudStatus === 'error' ? 'Gagal Sinkron' : 'Menghubungkan...')"></span>
-                        </div>
-
-                        <template x-if="currentUser">
-                            <div class="flex items-center space-x-1.5 sm:space-x-2 bg-md3-surfaceVariant/50 p-1 sm:px-3 sm:py-1.5 rounded-2xl border border-md3-surfaceVariant">
-                                <div class="hidden sm:block text-right pr-1">
-                                    <p class="text-[10px] font-bold uppercase" :class="userRole === 'admin' ? 'text-md3-primary' : 'text-slate-600'" x-text="roleLabel"></p>
-                                    <p class="text-[11px] text-slate-700 font-mono truncate max-w-[100px] sm:max-w-[120px]" x-text="currentUser.email.split('@')[0]"></p>
-                                </div>
-                                <div class="w-7 h-7 sm:hidden bg-md3-primary text-white rounded-xl flex items-center justify-center text-xs font-bold shrink-0" x-text="currentUser.email.charAt(0).toUpperCase()"></div>
-                                <button @click="openProfile()" class="p-1.5 bg-white hover:bg-slate-100 text-slate-600 rounded-xl transition border" title="Profil saya"><i class="fa-solid fa-user-pen text-[10px] sm:text-xs"></i></button>
-                                <button @click="logout()" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-xl transition" title="Logout">
-                                    <i class="fa-solid fa-right-from-bracket text-[10px] sm:text-xs"></i>
-                                </button>
-                            </div>
-                        </template>
-
-                        <button x-show="isAdmin" @click="openSettingsModal()" class="hidden sm:block p-2.5 bg-white hover:bg-slate-50 text-slate-700 hover:text-md3-primary border border-md3-outline/40 rounded-2xl transition shadow-sm" title="Pengaturan Sistem">
-                            <i class="fa-solid fa-gear text-sm"></i>
-                        </button>
-
-                        <button @click="openModal('studentLoan')" class="bg-md3-primary hover:bg-blue-800 text-white font-medium px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-md3-full text-[10px] sm:text-xs flex items-center space-x-1.5 shadow-md transition active:scale-95 shrink-0">
-                            <i class="fa-solid fa-hand-holding-hand"></i>
-                            <span class="hidden sm:inline">Ajukan Pinjam</span>
-                        </button>
+        <!-- ===== SIDEBAR (laptop) ===== -->
+        <aside class="no-print hidden lg:flex fixed inset-y-0 left-0 z-30 w-64 flex-col bg-ink text-slate-300">
+            <div class="px-5 pt-7 pb-5 flex items-center gap-3">
+                <div class="flex shrink-0 -space-x-2">
+                    <div class="h-10 w-10 rounded-xl bg-white p-1 flex items-center justify-center overflow-hidden ring-2 ring-ink"><img :src="LOGO.sekolah" alt="Logo SMK Negeri 1 Gombong" class="max-h-full max-w-full object-contain" @error="$event.target.src = defaultLogo"></div>
+                    <div class="h-10 w-10 rounded-xl bg-white p-1 flex items-center justify-center overflow-hidden ring-2 ring-ink"><img :src="LOGO.tsm" alt="Logo Bengkel TSM" class="max-h-full max-w-full object-contain" @error="$event.target.src = defaultLogo"></div>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-sm font-extrabold text-white leading-tight truncate" x-text="settings.singkatanBengkel || 'TSM STEMSAGO'"></p>
+                    <p class="text-[11px] text-slate-400 truncate" x-text="settings.namaSekolah || 'SMK Negeri 1 Gombong'"></p>
+                </div>
+            </div>
+            <div class="px-4 pb-4">
+                <button type="button" @click="openModal('studentLoan')" class="w-full flex items-center justify-center gap-2 bg-safety hover:bg-amber-400 text-ink font-bold text-sm py-3 rounded-xl transition-colors">
+                    <i class="fa-solid fa-toolbox"></i><span>Pinjam alat</span>
+                </button>
+            </div>
+            <nav class="flex-1 overflow-y-auto custom-scrollbar px-3 space-y-1" aria-label="Menu utama">
+                <button type="button" @click="go('dashboard')" :aria-current="activeTab === 'dashboard' ? 'page' : null"
+                        :class="activeTab === 'dashboard' ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                        class="relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm transition-colors">
+                    <span x-show="activeTab === 'dashboard'" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-safety"></span>
+                    <i class="fa-solid fa-house w-5 text-center text-[15px]"></i><span class="truncate">Beranda</span>
+                </button>
+                <button type="button" @click="go('peminjaman')" :aria-current="activeTab === 'peminjaman' ? 'page' : null"
+                        :class="activeTab === 'peminjaman' ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                        class="relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm transition-colors">
+                    <span x-show="activeTab === 'peminjaman'" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-safety"></span>
+                    <i class="fa-solid fa-arrow-right-arrow-left w-5 text-center text-[15px]"></i><span class="truncate">Peminjaman</span><span x-show="pendingLoansCount > 0" x-text="pendingLoansCount" class="ml-auto min-w-[20px] text-center px-1.5 py-0.5 text-[11px] rounded-full font-bold bg-red-600 text-white"></span>
+                </button>
+                <button type="button" @click="go('paket')" :aria-current="activeTab === 'paket' ? 'page' : null"
+                        :class="activeTab === 'paket' ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                        class="relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm transition-colors">
+                    <span x-show="activeTab === 'paket'" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-safety"></span>
+                    <i class="fa-solid fa-box-open w-5 text-center text-[15px]"></i><span class="truncate">Paket alat</span>
+                </button>
+                <div class="my-2 mx-3 border-t border-white/10"></div>
+                <button type="button" @click="go('alat')" :aria-current="activeTab === 'alat' ? 'page' : null"
+                        :class="activeTab === 'alat' ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                        class="relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm transition-colors">
+                    <span x-show="activeTab === 'alat'" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-safety"></span>
+                    <i class="fa-solid fa-wrench w-5 text-center text-[15px]"></i><span class="truncate">Inventaris alat</span><span class="ml-auto text-[11px] text-slate-400" x-text="alatList.length"></span>
+                </button>
+                <button type="button" @click="go('opname')" :aria-current="activeTab === 'opname' ? 'page' : null"
+                        :class="activeTab === 'opname' ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                        class="relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm transition-colors">
+                    <span x-show="activeTab === 'opname'" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-safety"></span>
+                    <i class="fa-solid fa-boxes-stacked w-5 text-center text-[15px]"></i><span class="truncate">Inventaris bahan</span><span x-show="lowStockCount > 0" x-text="lowStockCount" class="ml-auto min-w-[20px] text-center px-1.5 py-0.5 text-[11px] rounded-full font-bold bg-amber-500 text-ink"></span>
+                </button>
+                <button type="button" @click="go('penggunaan')" :aria-current="activeTab === 'penggunaan' ? 'page' : null"
+                        :class="activeTab === 'penggunaan' ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                        class="relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm transition-colors">
+                    <span x-show="activeTab === 'penggunaan'" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-safety"></span>
+                    <i class="fa-solid fa-oil-can w-5 text-center text-[15px]"></i><span class="truncate">Pemakaian bahan</span><span x-show="isStaff && pendingUsageCount > 0" x-text="pendingUsageCount" class="ml-auto min-w-[20px] text-center px-1.5 py-0.5 text-[11px] rounded-full font-bold bg-red-600 text-white"></span>
+                </button>
+                <div x-show="isAdmin" class="my-2 mx-3 border-t border-white/10"></div>
+                <button type="button" x-show="isAdmin" @click="go('laporan')" :aria-current="activeTab === 'laporan' ? 'page' : null"
+                        :class="activeTab === 'laporan' ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                        class="relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm transition-colors">
+                    <span x-show="activeTab === 'laporan'" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-safety"></span>
+                    <i class="fa-solid fa-file-lines w-5 text-center text-[15px]"></i><span class="truncate">Laporan dan cetak</span>
+                </button>
+                <button type="button" x-show="isAdmin" @click="go('audit')" :aria-current="activeTab === 'audit' ? 'page' : null"
+                        :class="activeTab === 'audit' ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                        class="relative w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm transition-colors">
+                    <span x-show="activeTab === 'audit'" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-safety"></span>
+                    <i class="fa-solid fa-list-check w-5 text-center text-[15px]"></i><span class="truncate">Audit log</span>
+                </button>
+                <button type="button" x-show="isAdmin" @click="openSettingsModal()" class="w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <i class="fa-solid fa-gear w-5 text-center text-[15px]"></i><span>Pengaturan</span>
+                </button>
+            </nav>
+            <div class="p-3 border-t border-white/10 space-y-2">
+                <div class="flex items-center gap-3 px-2 pt-1">
+                    <div class="h-9 w-9 shrink-0 rounded-full bg-white/10 text-white font-bold text-sm flex items-center justify-center" x-text="(userProfile?.nama || currentUser?.email || '?').charAt(0).toUpperCase()"></div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-white truncate" x-text="userProfile?.nama || currentUser?.email.split('@')[0]"></p>
+                        <p class="text-[11px] text-slate-400 truncate" x-text="roleLabel"></p>
                     </div>
                 </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" @click="openProfile()" class="py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200 transition-colors"><i class="fa-solid fa-user-pen mr-1.5"></i>Profil</button>
+                    <button type="button" @click="logout()" class="py-2 rounded-lg bg-white/5 hover:bg-red-600/80 text-xs font-semibold text-slate-200 transition-colors"><i class="fa-solid fa-right-from-bracket mr-1.5"></i>Keluar</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===== TOP BAR (HP / tablet) ===== -->
+        <header class="lg:hidden no-print sticky top-0 z-30 bg-white border-b border-slate-200">
+            <div class="flex items-center gap-3 px-4 h-14 pt-1">
+                <img :src="LOGO.tsm" alt="Logo Bengkel TSM" class="h-8 w-8 shrink-0 object-contain" @error="$event.target.src = defaultLogo">
+                <h1 class="flex-1 min-w-0 text-base font-bold text-ink truncate" x-text="pageTitle"></h1>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="cloudStatus === 'connected' ? 'bg-emerald-500' : (cloudStatus === 'error' ? 'bg-red-500' : 'bg-amber-500')" :title="cloudStatus === 'connected' ? 'Sinkron (online)' : (cloudStatus === 'error' ? 'Gagal sinkron' : 'Menghubungkan...')"></span>
+                <button type="button" @click="openProfile()" class="h-9 w-9 shrink-0 rounded-full bg-ink text-white text-sm font-bold flex items-center justify-center" aria-label="Profil saya" x-text="(userProfile?.nama || currentUser?.email || '?').charAt(0).toUpperCase()"></button>
             </div>
         </header>
 
-        <!-- NAVIGATION BAR MD3 -->
-        <nav class="bg-white border-b border-md3-surfaceVariant no-print sticky top-16 sm:top-20 z-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex space-x-2 overflow-x-auto custom-scrollbar py-2.5">
-                    <button @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'bg-md3-primaryContainer text-md3-primary font-bold shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-md3-full text-xs flex items-center space-x-2 whitespace-nowrap transition">
-                        <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
-                    </button>
-                    <button @click="activeTab = 'peminjaman'" :class="activeTab === 'peminjaman' ? 'bg-md3-primaryContainer text-md3-primary font-bold shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-md3-full text-xs flex items-center space-x-2 whitespace-nowrap transition">
-                        <i class="fa-solid fa-arrow-right-arrow-left"></i><span>Peminjaman Alat</span>
-                        <template x-if="pendingLoansCount > 0"><span class="px-2 py-0.5 text-[10px] rounded-md3-full bg-red-600 text-white font-bold animate-pulse" x-text="pendingLoansCount"></span></template>
-                    </button>
-                    <button @click="activeTab = 'alat'" :class="activeTab === 'alat' ? 'bg-md3-primaryContainer text-md3-primary font-bold shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-md3-full text-xs flex items-center space-x-2 whitespace-nowrap transition">
-                        <i class="fa-solid fa-wrench"></i><span>Inventaris Alat</span>
-                        <span class="ml-1 px-2 py-0.5 text-[10px] rounded-md3-full bg-slate-100 text-slate-700" x-text="alatList.length"></span>
-                    </button>
-                    <button @click="activeTab = 'opname'" :class="activeTab === 'opname' ? 'bg-md3-primaryContainer text-md3-primary font-bold shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-md3-full text-xs flex items-center space-x-2 whitespace-nowrap transition">
-                        <i class="fa-solid fa-clipboard-check"></i><span>Inventaris Bahan</span>
-                        <template x-if="lowStockCount > 0"><span class="px-2 py-0.5 text-[10px] rounded-md3-full bg-amber-600 text-white font-bold" x-text="lowStockCount"></span></template>
-                    </button>
-                    <button @click="activeTab = 'penggunaan'" :class="activeTab === 'penggunaan' ? 'bg-md3-primaryContainer text-md3-primary font-bold shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-md3-full text-xs flex items-center space-x-2 whitespace-nowrap transition">
-                        <i class="fa-solid fa-oil-can"></i><span>Penggunaan Bahan</span>
-                        <template x-if="isStaff && pendingUsageCount > 0"><span class="px-2 py-0.5 text-[10px] rounded-md3-full bg-red-600 text-white font-bold animate-pulse" x-text="pendingUsageCount"></span></template>
-                    </button>
-                    <button x-show="isAdmin" @click="activeTab = 'laporan'" :class="activeTab === 'laporan' ? 'bg-md3-primaryContainer text-md3-primary font-bold shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-md3-full text-xs flex items-center space-x-2 whitespace-nowrap transition">
-                        <i class="fa-solid fa-file-lines"></i><span>Laporan & Cetak</span>
-                    </button>
-                    <template x-if="userRole === 'admin'">
-                        <button @click="activeTab = 'audit'" :class="activeTab === 'audit' ? 'bg-md3-primaryContainer text-md3-primary font-bold shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="px-4 py-2 rounded-md3-full text-xs flex items-center space-x-2 whitespace-nowrap transition">
-                            <i class="fa-solid fa-list-check"></i><span>Audit Log</span>
-                        </button>
-                    </template>
-                </div>
+        <!-- ===== BAR ATAS (laptop) ===== -->
+        <div class="no-print hidden lg:flex items-end justify-between gap-4 px-8 pt-8 max-w-6xl mx-auto">
+            <h1 class="text-[26px] leading-tight font-extrabold text-ink tracking-tight" x-text="pageTitle"></h1>
+            <div class="flex items-center gap-4 text-xs text-slate-500 pb-1">
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" :class="cloudStatus === 'connected' ? 'bg-emerald-500' : (cloudStatus === 'error' ? 'bg-red-500' : 'bg-amber-500')"></span><span x-text="cloudStatus === 'connected' ? 'Sinkron' : (cloudStatus === 'error' ? 'Gagal sinkron' : 'Menghubungkan...')"></span></span>
+                <span class="font-mono"><span x-text="currentDate"></span> &nbsp; <span class="font-bold text-slate-800" x-text="currentTime"></span></span>
+            </div>
+        </div>
+
+        <!-- ===== BAR BAWAH (HP) ===== -->
+        <nav class="lg:hidden no-print fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 pb-[env(safe-area-inset-bottom)]" aria-label="Menu utama">
+            <div class="grid grid-cols-5 items-end px-1">
+            <button type="button" @click="go('dashboard')" :aria-current="activeTab === 'dashboard' ? 'page' : null"
+                    :class="activeTab === 'dashboard' ? 'text-md3-primary font-bold' : 'text-slate-500'"
+                    class="relative flex flex-col items-center justify-center gap-1 h-16 text-[11px]">
+                <i class="fa-solid fa-house text-lg"></i><span>Beranda</span>
+            </button>
+            <button type="button" @click="go('peminjaman')" :aria-current="activeTab === 'peminjaman' ? 'page' : null"
+                    :class="activeTab === 'peminjaman' ? 'text-md3-primary font-bold' : 'text-slate-500'"
+                    class="relative flex flex-col items-center justify-center gap-1 h-16 text-[11px]">
+                <i class="fa-solid fa-arrow-right-arrow-left text-lg"></i><span>Peminjaman</span><span x-show="pendingLoansCount > 0" x-text="pendingLoansCount" class="absolute top-1.5 left-1/2 ml-2 min-w-[18px] text-center px-1 text-[10px] leading-[18px] rounded-full bg-red-600 text-white font-bold"></span>
+            </button>
+            <button type="button" @click="openModal('studentLoan')" class="flex flex-col items-center justify-end gap-1 h-16 pb-1.5 text-[11px] font-bold text-ink" aria-label="Pinjam alat">
+                <span class="-mt-7 h-14 w-14 rounded-full bg-safety text-ink flex items-center justify-center text-xl shadow-lg ring-4 ring-white"><i class="fa-solid fa-toolbox"></i></span><span>Pinjam</span>
+            </button>
+            <button type="button" @click="go('alat')" :aria-current="activeTab === 'alat' ? 'page' : null"
+                    :class="activeTab === 'alat' ? 'text-md3-primary font-bold' : 'text-slate-500'"
+                    class="relative flex flex-col items-center justify-center gap-1 h-16 text-[11px]">
+                <i class="fa-solid fa-wrench text-lg"></i><span>Alat</span>
+            </button>
+            <button type="button" @click="moreOpen = true" class="relative flex flex-col items-center justify-center gap-1 h-16 text-[11px] text-slate-500">
+                <i class="fa-solid fa-ellipsis text-lg"></i><span>Lainnya</span>
+                <span x-show="moreBadge > 0" x-text="moreBadge" class="absolute top-1.5 left-1/2 ml-2 min-w-[18px] text-center px-1 text-[10px] leading-[18px] rounded-full bg-amber-500 text-ink font-bold"></span>
+            </button>
             </div>
         </nav>
 
-        <!-- STATUS BANNER -->
-        <div class="bg-md3-primaryContainer/30 border-b border-md3-surfaceVariant py-2 px-4 no-print">
-            <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-slate-700">
-                <div class="flex items-center space-x-2">
-                    <span class="font-bold uppercase tracking-wider px-2.5 py-1 rounded-md3-md text-[10px] shadow-sm"
-                          :class="isStaff ? 'bg-md3-primary text-white' : 'bg-slate-200 text-slate-700'">
-                        STATUS AKSES: <span x-text="roleLabel"></span>
-                    </span>
-                    <span class="text-slate-500 hidden md:inline" x-text="roleHint"></span>
+        <!-- ===== MENU LAINNYA (HP) ===== -->
+        <div x-show="moreOpen" x-cloak class="lg:hidden no-print fixed inset-0 z-40" @keydown.escape.window="moreOpen = false">
+            <div class="absolute inset-0 bg-ink/60" @click="moreOpen = false"></div>
+            <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] max-h-[85vh] overflow-y-auto custom-scrollbar">
+                <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300"></div>
+                <div class="flex items-center gap-3 px-2 pb-3 mb-1 border-b border-slate-100">
+                    <div class="h-11 w-11 shrink-0 rounded-full bg-ink text-white font-bold flex items-center justify-center" x-text="(userProfile?.nama || currentUser?.email || '?').charAt(0).toUpperCase()"></div>
+                    <div class="min-w-0"><p class="font-bold text-ink truncate" x-text="userProfile?.nama || currentUser?.email.split('@')[0]"></p><p class="text-xs text-slate-500 truncate" x-text="roleLabel + (userProfile?.kelas ? ' · ' + userProfile.kelas : '')"></p></div>
                 </div>
-                <div class="font-mono text-[11px] text-slate-600 hidden sm:block">
-                    <span x-text="currentDate"></span> | <span class="font-bold text-slate-900" x-text="currentTime"></span>
-                </div>
+            <button type="button" @click="go('paket')" class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl text-left text-[15px] font-medium text-slate-800 active:bg-slate-100">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-box-open"></i></span><span>Paket alat</span>
+            </button>
+            <button type="button" @click="go('opname')" class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl text-left text-[15px] font-medium text-slate-800 active:bg-slate-100">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-boxes-stacked"></i></span><span>Inventaris bahan</span><span x-show="lowStockCount > 0" x-text="lowStockCount" class="ml-auto min-w-[22px] text-center px-1.5 py-0.5 text-xs rounded-full font-bold bg-amber-500 text-ink"></span>
+            </button>
+            <button type="button" @click="go('penggunaan')" class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl text-left text-[15px] font-medium text-slate-800 active:bg-slate-100">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-oil-can"></i></span><span>Pemakaian bahan</span><span x-show="isStaff && pendingUsageCount > 0" x-text="pendingUsageCount" class="ml-auto min-w-[22px] text-center px-1.5 py-0.5 text-xs rounded-full font-bold bg-red-600 text-white"></span>
+            </button>
+            <button type="button" x-show="isAdmin" @click="go('laporan')" class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl text-left text-[15px] font-medium text-slate-800 active:bg-slate-100">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-file-lines"></i></span><span>Laporan dan cetak</span>
+            </button>
+            <button type="button" x-show="isAdmin" @click="go('audit')" class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl text-left text-[15px] font-medium text-slate-800 active:bg-slate-100">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-list-check"></i></span><span>Audit log</span>
+            </button>
+            <button type="button" x-show="isAdmin" @click="moreOpen = false; openSettingsModal()" class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl text-left text-[15px] font-medium text-slate-800 active:bg-slate-100">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-gear"></i></span><span>Pengaturan</span>
+            </button>
+            <button type="button" @click="moreOpen = false; openProfile()" class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl text-left text-[15px] font-medium text-slate-800 active:bg-slate-100">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-user-pen"></i></span><span>Profil saya</span>
+            </button>
+            <button type="button" @click="logout()" class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl text-left text-[15px] font-medium text-red-700 active:bg-red-50">
+                <span class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket"></i></span><span>Keluar</span>
+            </button>
             </div>
         </div>
 
         <!-- MAIN CONTENT AREA -->
-        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 lg:pt-5 lg:pb-12 space-y-5">
 
             <!-- ================= TAB 1: DASHBOARD ================= -->
             <div x-show="activeTab === 'dashboard'" class="space-y-6" x-cloak>
+<div x-show="isAdmin && reminderGroups.length > 0" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-950 space-y-2 no-print">
+    <p class="font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> Pengingat pengembalian (terlambat / jatuh tempo hari ini &amp; besok): <span x-text="reminderGroups.length"></span> peminjam</p>
+    <div class="space-y-1.5 max-h-64 overflow-y-auto custom-scrollbar">
+        <template x-for="g in reminderGroups" :key="g.key">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-emerald-100 rounded-xl p-2.5">
+                <div class="min-w-0">
+                    <p class="font-bold text-slate-900 truncate" x-text="g.nama + ' (' + g.kelas + ')'"></p>
+                    <p class="text-[11px] text-slate-600" x-text="g.ringkas"></p>
+                    <p class="text-[10px] font-bold" :class="g.terlambat ? 'text-red-600' : 'text-amber-700'" x-text="(g.terlambat ? 'TERLAMBAT sejak ' : 'Jatuh tempo ') + g.paling"></p>
+                </div>
+                <template x-if="g.url"><a :href="g.url" target="_blank" rel="noopener" @click="markReminded(g.key)" class="shrink-0 px-4 py-2 rounded-xl text-[11px] font-bold text-center transition" :class="reminded[g.key] ? 'bg-slate-200 text-slate-600' : 'bg-emerald-700 hover:bg-emerald-800 text-white'"><i class="fa-brands fa-whatsapp mr-1"></i><span x-text="reminded[g.key] ? 'Kirim lagi' : 'Kirim WA'"></span></a></template>
+                <template x-if="!g.url"><span class="text-[10px] text-red-600 font-bold shrink-0">No. HP tidak valid</span></template>
+            </div>
+        </template>
+    </div>
+</div>
                 <div x-show="overdueLoans.length > 0" class="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs text-red-900">
                     <p class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i><span x-text="overdueLoans.length"></span> peminjaman melewati batas tanggal kembali</p>
                     <template x-for="l in overdueLoans.slice(0, 5)" :key="l.id"><p x-text="l.kodePinjam + ' • ' + l.namaPeminjam + ' (' + l.kelas + ') • ' + l.namaAlat + ' x' + l.jumlah + ' • jatuh tempo ' + l.jatuhTempo"></p></template>
@@ -274,66 +352,66 @@
                         <template x-for="a in needServisItems.slice(0, 8)" :key="a.id"><button @click="openServis(a)" class="px-2.5 py-1.5 bg-white border border-violet-200 hover:bg-violet-100 rounded-xl font-semibold transition" x-text="a.namaAlat + ' (S:' + (a.kondisiServis || 0) + ' R:' + (a.kondisiRusak || 0) + ')'"></button></template>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-white rounded-[24px] p-5 border border-md3-surfaceVariant shadow-sm hover:shadow-md transition">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 transition">
                         <div class="flex justify-between items-start">
                             <div>
-                                <p class="text-xs font-medium text-md3-outline uppercase tracking-wider">Menunggu Persetujuan</p>
+                                <p class="text-xs font-medium text-md3-outline">Menunggu Persetujuan</p>
                                 <h3 class="text-3xl font-bold text-slate-900 mt-1" x-text="pendingLoansCount">0</h3>
                                 <p class="text-xs mt-1" :class="pendingLoansCount > 0 ? 'text-amber-700 font-bold' : 'text-slate-400'" x-text="pendingLoansCount > 0 ? 'Perlu tindakan Admin' : 'Antrean kosong'"></p>
                             </div>
-                            <div class="w-12 h-12 bg-amber-100 text-amber-800 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-hourglass-half"></i></div>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-amber-100 text-amber-800 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-hourglass-half"></i></div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-[24px] p-5 border border-md3-surfaceVariant shadow-sm hover:shadow-md transition">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 transition">
                         <div class="flex justify-between items-start">
                             <div>
-                                <p class="text-xs font-medium text-md3-outline uppercase tracking-wider">Alat Aktif Dipinjam</p>
+                                <p class="text-xs font-medium text-md3-outline">Alat Aktif Dipinjam</p>
                                 <h3 class="text-3xl font-bold text-slate-900 mt-1" x-text="activeLoansCount">0</h3>
                                 <p class="text-xs text-slate-500 mt-1">Siswa / Kelompok Praktik</p>
                             </div>
-                            <div class="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-toolbox"></i></div>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-indigo-100 text-indigo-700 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-toolbox"></i></div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-[24px] p-5 border border-md3-surfaceVariant shadow-sm hover:shadow-md transition">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 transition">
                         <div class="flex justify-between items-start">
                             <div>
-                                <p class="text-xs font-medium text-md3-outline uppercase tracking-wider">Total Jenis Alat</p>
+                                <p class="text-xs font-medium text-md3-outline">Total Jenis Alat</p>
                                 <h3 class="text-3xl font-bold text-slate-900 mt-1" x-text="totalToolItems">0</h3>
                                 <p class="text-xs text-slate-500 mt-1">Total Unit: <span class="font-bold text-slate-800" x-text="totalToolUnits">0</span> Unit</p>
                             </div>
-                            <div class="w-12 h-12 bg-blue-100 text-md3-primary rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-blue-100 text-md3-primary rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-screwdriver-wrench"></i></div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-[24px] p-5 border border-md3-surfaceVariant shadow-sm hover:shadow-md transition">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 transition">
                         <div class="flex justify-between items-start">
                             <div>
-                                <p class="text-xs font-medium text-md3-outline uppercase tracking-wider">Stok Bahan Kritis</p>
+                                <p class="text-xs font-medium text-md3-outline">Stok Bahan Kritis</p>
                                 <h3 class="text-3xl font-bold text-slate-900 mt-1" x-text="lowStockCount">0</h3>
                                 <p class="text-xs mt-1" :class="lowStockCount > 0 ? 'text-red-700 font-bold' : 'text-emerald-700'" x-text="lowStockCount > 0 ? 'Perlu Restock Segera' : 'Semua Stok Aman'"></p>
                             </div>
-                            <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-boxes-packing"></i></div>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-boxes-packing"></i></div>
                         </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div class="lg:col-span-2 space-y-6">
-                        <div class="bg-white rounded-[24px] p-6 border border-md3-surfaceVariant shadow-sm">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <div class="xl:col-span-2 space-y-6">
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200">
                             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                                 <div class="flex items-center space-x-2">
-                                    <span class="w-2.5 h-2.5 rounded-md3-full bg-amber-500 animate-ping"></span>
+                                    <span class="w-2.5 h-2.5 rounded-md3-full bg-amber-500"></span>
                                     <h3 class="font-bold text-slate-900">Pengajuan Peminjaman Alat Mandiri</h3>
                                 </div>
                                 <span class="text-xs font-bold px-3 py-1 rounded-md3-full bg-amber-100 text-amber-800" x-text="pendingLoans.length + ' Pengajuan'"></span>
                             </div>
 
-                            <div class="overflow-x-auto">
+                            <div class="overflow-x-auto hidden xl:block">
                                 <table class="w-full text-left text-xs">
-                                    <thead class="bg-slate-50 text-md3-outline uppercase tracking-wider font-semibold">
+                                    <thead class="bg-slate-100 text-slate-600 font-semibold">
                                         <tr><th class="p-3">Peminjam / NIS</th><th class="p-3">Kelas</th><th class="p-3">Alat & Jml</th><th class="p-3">Tgl Pengajuan</th><th class="p-3 text-right">Aksi Admin</th></tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100">
@@ -362,9 +440,40 @@
                                     </tbody>
                                 </table>
                             </div>
+
+                            <div class="xl:hidden divide-y divide-slate-100">
+                                <template x-for="loan in pendingLoans" :key="'m' + loan.id">
+                                    <div class="py-3 space-y-2">
+                                        <div class="flex justify-between items-start gap-2">
+                                            <div class="min-w-0">
+                                                <p class="font-bold text-slate-900 text-sm truncate" x-text="loan.namaPeminjam"></p>
+                                                <p class="text-[11px] text-slate-500" x-text="loan.kelas + ' • NIS: ' + (loan.nis || '-')"></p>
+                                            </div>
+                                            <span class="text-[11px] text-slate-500 shrink-0" x-text="formatDateTime(loan.tanggalPinjam)"></span>
+                                        </div>
+                                        <div class="bg-slate-50 rounded-xl p-2.5 text-xs">
+                                            <p class="font-bold text-md3-primary" x-text="loan.namaAlat + ' (' + loan.jumlah + ' Unit)'"></p>
+                                            <p x-show="loan.jatuhTempo" class="text-[11px] mt-0.5" :class="isOverdue(loan) ? 'text-red-600 font-bold' : 'text-slate-500'" x-text="(isOverdue(loan) ? 'TERLAMBAT • ' : 'Kembali: ') + loan.jatuhTempo"></p>
+                                        </div>
+                                        <template x-if="userRole === 'admin'">
+                                            <div class="flex gap-2">
+                                                <button @click="approveLoan(loan.id)" :disabled="actionLoading" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl text-xs font-bold shadow-sm transition disabled:opacity-50">Setujui</button>
+                                                <button @click="rejectLoan(loan.id)" :disabled="actionLoading" class="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2.5 rounded-xl text-xs font-semibold transition disabled:opacity-50">Tolak</button>
+                                            </div>
+                                        </template>
+                                        <template x-if="userRole !== 'admin'">
+                                            <div class="flex items-center justify-between gap-2"><span class="text-[11px] text-slate-400 italic">Menunggu persetujuan</span><button x-show="isMine(loan)" @click="cancelLoan(loan)" :disabled="actionLoading" class="bg-slate-100 hover:bg-red-100 text-red-700 px-4 py-2.5 rounded-xl text-xs font-semibold transition">Batalkan</button></div>
+                                        </template>
+                                    </div>
+                                </template>
+                                <template x-if="pendingLoans.length === 0">
+                                    <div class="p-6 text-center text-slate-400 font-medium text-sm"><i class="fa-solid fa-circle-check text-2xl text-emerald-500 mb-1 block"></i>Tidak ada pengajuan pinjaman menunggu persetujuan.</div>
+                                </template>
+                            </div>
+
                         </div>
 
-                        <div class="bg-white rounded-[24px] p-6 border border-md3-surfaceVariant shadow-sm">
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200">
                             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                                 <div class="flex items-center space-x-2">
                                     <i class="fa-solid fa-clock-rotate-left text-md3-primary"></i>
@@ -375,9 +484,9 @@
                                 </button>
                             </div>
 
-                            <div class="overflow-x-auto">
+                            <div class="overflow-x-auto hidden xl:block">
                                 <table class="w-full text-left text-xs">
-                                    <thead class="bg-slate-50 text-md3-outline uppercase tracking-wider font-semibold">
+                                    <thead class="bg-slate-100 text-slate-600 font-semibold">
                                         <tr><th class="p-3">Peminjam</th><th class="p-3">Kelas</th><th class="p-3">Alat Dipinjam</th><th class="p-3">Waktu Pinjam</th><th class="p-3 text-right">Aksi Status</th></tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100">
@@ -403,24 +512,39 @@
                                     </tbody>
                                 </table>
                             </div>
+
+                            <div class="xl:hidden divide-y divide-slate-100">
+                                <template x-for="loan in activeLoans.slice(0, 5)" :key="'m' + loan.id">
+                                    <div class="py-3 space-y-2">
+                                        <div class="flex justify-between items-start gap-2">
+                                            <div class="min-w-0">
+                                                <p class="font-bold text-slate-900 text-sm truncate" x-text="loan.namaPeminjam"></p>
+                                                <p class="text-[11px] text-slate-500" x-text="loan.kelas"></p>
+                                            </div>
+                                            <span class="text-[11px] text-slate-500 shrink-0" x-text="formatDateTime(loan.tanggalPinjam)"></span>
+                                        </div>
+                                        <div class="bg-slate-50 rounded-xl p-2.5 text-xs">
+                                            <p class="font-semibold text-slate-800" x-text="loan.namaAlat + ' (' + loan.jumlah + ' Unit)'"></p>
+                                            <p x-show="loan.jatuhTempo" class="text-[11px] mt-0.5" :class="isOverdue(loan) ? 'text-red-600 font-bold' : 'text-slate-500'" x-text="(isOverdue(loan) ? 'TERLAMBAT • ' : 'Kembali: ') + loan.jatuhTempo"></p>
+                                        </div>
+                                        <template x-if="userRole === 'admin'">
+                                            <button @click="openReturnModal(loan)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-bold shadow-sm transition">Kembali</button>
+                                        </template>
+                                        <template x-if="userRole !== 'admin'">
+                                            <span class="inline-block px-2 py-1 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold">Aktif</span>
+                                        </template>
+                                    </div>
+                                </template>
+                                <template x-if="activeLoans.length === 0">
+                                    <div class="p-6 text-center text-slate-400 font-medium text-sm"><i class="fa-solid fa-box-open text-2xl text-slate-300 mb-1 block"></i>Tidak ada peminjaman alat aktif saat ini.</div>
+                                </template>
+                            </div>
+
                         </div>
                     </div>
 
                     <div class="space-y-6">
-                        <div class="bg-gradient-to-br from-md3-primary to-blue-800 text-white p-6 rounded-[24px] shadow-lg space-y-4">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 bg-white/10 rounded-2xl flex items-center justify-center text-lg font-bold backdrop-blur-sm"><i class="fa-solid fa-hand-holding-hand"></i></div>
-                                <div>
-                                    <h4 class="font-bold text-sm uppercase tracking-wide">Peminjaman Mandiri</h4>
-                                    <p class="text-xs text-blue-100 font-light">Form pengisian alat untuk siswa</p>
-                                </div>
-                            </div>
-                            <button @click="openModal('studentLoan')" class="w-full bg-white hover:bg-blue-50 text-md3-primary font-bold py-3 rounded-md3-full text-xs flex items-center justify-center space-x-2 shadow transition">
-                                <i class="fa-solid fa-plus-circle text-sm"></i><span>Form Pinjam Alat Baru</span>
-                            </button>
-                        </div>
-
-                        <div class="bg-white rounded-[24px] p-6 border border-md3-surfaceVariant shadow-sm space-y-3">
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 space-y-3">
                             <div class="flex items-center space-x-2 pb-2 border-b border-slate-100 text-red-600">
                                 <i class="fa-solid fa-triangle-exclamation"></i>
                                 <h3 class="font-bold text-slate-900 text-sm">Peringatan Stok Kritis</h3>
@@ -449,10 +573,10 @@
 
             <!-- ================= TAB 2: PEMINJAMAN ALAT ================= -->
             <div x-show="activeTab === 'peminjaman'" class="space-y-4" x-cloak>
-                <div class="bg-white p-4 rounded-[24px] border border-md3-surfaceVariant shadow-sm max-w-5xl mx-auto space-y-3">
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <input type="search" x-model="searchLoan" @input="currentPageLoan = 1" placeholder="Cari nama, kelas, alat, atau kode TRX..." class="flex-1 p-3 border border-md3-surfaceVariant rounded-2xl text-sm sm:text-xs focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
-                        <button @click="openModal('studentLoan')" class="bg-md3-primary hover:bg-blue-800 text-white font-bold px-5 py-3 sm:py-2.5 rounded-md3-full text-xs shadow transition whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> Pinjam Alat</button>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <div class="flex gap-3">
+                        <input type="search" x-model="searchLoan" @input="currentPageLoan = 1" placeholder="Cari nama, kelas, alat, atau kode TRX..." class="flex-1 p-3 border border-slate-200 rounded-2xl text-sm sm:text-xs focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
+                        <button type="button" @click="openQrScan('cariLoan')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 rounded-2xl text-sm transition whitespace-nowrap" title="Scan QR alat" aria-label="Scan QR alat"><i class="fa-solid fa-qrcode"></i></button>
                     </div>
                     <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs">
                         <label x-show="isAdmin" class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2"><i class="fa-solid fa-calendar text-amber-500"></i><span class="font-bold text-slate-700 whitespace-nowrap">Riwayat bulan:</span><input type="month" x-model="loanMonth" class="bg-transparent font-bold focus:outline-none text-slate-800 cursor-pointer min-w-0"></label>
@@ -463,13 +587,13 @@
                         </label>
                         <button x-show="isAdmin" @click="ensureLoanMonth(loanMonth, true)" :disabled="loanHistoryLoading" class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl px-3 py-2 transition disabled:opacity-50"><i class="fa-solid fa-rotate" :class="loanHistoryLoading ? 'fa-spin' : ''"></i> Muat ulang bulan ini</button>
                     </div>
-                    <p x-show="isAdmin" class="text-[11px] text-slate-500">Menampilkan semua transaksi yang masih aktif ditambah riwayat bulan terpilih. Riwayat dimuat saat dibutuhkan agar hemat kuota.</p>
+                    <p x-show="isAdmin" class="hidden sm:block text-[11px] text-slate-500">Menampilkan semua transaksi yang masih aktif ditambah riwayat bulan terpilih. Riwayat dimuat saat dibutuhkan agar hemat kuota.</p>
                 </div>
-                <div class="bg-white rounded-[24px] border border-md3-surfaceVariant shadow-sm overflow-hidden max-w-5xl mx-auto">
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                     <!-- Tabel: tablet & desktop -->
-                    <div class="overflow-x-auto hidden md:block">
+                    <div class="overflow-x-auto hidden xl:block">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900 text-white uppercase font-semibold">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
                                 <tr>
                                     <th class="p-3.5">Kode TRX</th>
                                     <th class="p-3.5">Peminjam</th>
@@ -491,7 +615,7 @@
                                             <p class="font-bold text-md3-primary" x-text="loan.namaAlat"></p>
                                             <p class="text-[10px] text-slate-500"><span x-text="qtyText(loan) + ' Unit'"></span><template x-if="loan.jatuhTempo"><span :class="isOverdue(loan) ? 'text-red-600 font-bold' : ''" x-text="' • kembali ' + loan.jatuhTempo + (isOverdue(loan) ? ' (TERLAMBAT)' : '')"></span></template></p>
                                         </td>
-                                        <td class="p-3.5 text-center"><span class="px-3 py-1 rounded-md3-full text-[10px] font-bold uppercase shadow-sm whitespace-nowrap" :class="statusClass(loan.status)" x-text="loan.status"></span></td>
+                                        <td class="p-3.5 text-center"><span class="px-3 py-1 rounded-md3-full text-[10px] font-bold shadow-sm whitespace-nowrap" :class="statusClass(loan.status)" x-text="loan.status"></span></td>
                                         <td class="p-3.5 text-center text-[11px] font-semibold text-slate-700" x-text="kondisiSummary(loan)"></td>
                                         <td class="p-3.5 text-right"><div class="flex justify-end flex-wrap gap-1.5 items-center"><button @click="showLoanDetail(loan)" class="p-2 text-blue-600 hover:bg-blue-100 rounded-xl bg-blue-50 transition" title="Lihat detail"><i class="fa-solid fa-circle-info"></i></button>
 <template x-if="isAdmin && loan.status === 'Menunggu Persetujuan'"><button @click="approveLoan(loan.id)" :disabled="actionLoading" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl text-[11px] font-bold shadow-sm transition disabled:opacity-50">Setujui</button></template>
@@ -509,7 +633,7 @@
                         </table>
                     </div>
                     <!-- Kartu: HP -->
-                    <div class="md:hidden divide-y divide-slate-100">
+                    <div class="xl:hidden divide-y divide-slate-100">
                         <template x-for="loan in paginatedLoanList" :key="'m' + loan.id">
                             <div class="p-4 space-y-2.5">
                                 <div class="flex justify-between items-start gap-2">
@@ -517,7 +641,7 @@
                                         <p class="font-bold text-slate-900 text-sm truncate" x-text="loan.namaPeminjam"></p>
                                         <p class="text-[11px] text-slate-500" x-text="loan.kelas + ' • ' + (loan.kodePinjam || '-')"></p>
                                     </div>
-                                    <span class="px-2.5 py-1 rounded-md3-full text-[10px] font-bold uppercase shrink-0" :class="statusClass(loan.status)" x-text="loan.status"></span>
+                                    <span class="px-2.5 py-1 rounded-md3-full text-[10px] font-bold shrink-0" :class="statusClass(loan.status)" x-text="loan.status"></span>
                                 </div>
                                 <div class="bg-slate-50 rounded-2xl p-3 text-xs">
                                     <p class="font-bold text-md3-primary" x-text="loan.namaAlat"></p>
@@ -562,20 +686,59 @@
                 </div>
             </div>
 
+            <!-- ================= TAB: PAKET ALAT ================= -->
+            <div x-show="activeTab === 'paket'" class="space-y-4" x-cloak>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row gap-3 items-center no-print">
+        <input type="search" x-model="paketSearch" placeholder="Cari paket / job sheet atau nama alat..." class="flex-1 w-full p-3 sm:p-2.5 border border-slate-200 rounded-2xl text-sm sm:text-xs focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
+        <div class="flex gap-2 w-full sm:w-auto">
+            <button type="button" @click="loadPaket()" :disabled="paketLoading" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-3 sm:py-2.5 rounded-md3-full text-xs transition disabled:opacity-50" title="Muat ulang"><i class="fa-solid fa-rotate" :class="paketLoading ? 'fa-spin' : ''"></i></button>
+            <button type="button" x-show="isStaff" @click="openPaketModal(null)" class="flex-1 sm:flex-none bg-md3-primary hover:bg-blue-800 text-white font-bold px-5 py-3 sm:py-2.5 rounded-md3-full text-xs shadow transition whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> Buat Paket</button>
+        </div>
+    </div>
+    <p class="max-w-5xl mx-auto text-[11px] text-slate-500 px-1">Paket = kumpulan alat untuk satu job sheet. Tombol <b>Pakai</b> mengisi form peminjaman otomatis; alat yang habis dilewati. Hijau = stok cukup, merah = stok kurang.</p>
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+        <template x-for="p in filteredPaket" :key="p.id">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                <div class="flex justify-between items-start gap-2">
+                    <div class="min-w-0">
+                        <h4 class="font-bold text-slate-900 text-sm" x-text="p.nama"></h4>
+                        <p class="text-[11px] text-slate-500" x-show="p.deskripsi" x-text="p.deskripsi"></p>
+                    </div>
+                    <span class="shrink-0 px-2.5 py-1 rounded-md3-full text-[10px] font-bold" :class="p.aktif === false ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-800'" x-text="p.aktif === false ? 'Nonaktif' : 'Aktif'"></span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="(it, i) in p.items" :key="i">
+                        <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border" :class="paketItemOk(it) ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'" x-text="it.namaAlat + ' ×' + it.jumlah"></span>
+                    </template>
+                </div>
+                <p class="text-[10px] text-slate-400" x-show="isStaff" x-text="'Dibuat oleh ' + String(p.dibuatOleh || '-').split('@')[0]"></p>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                    <button type="button" @click="pakaiPaket(p)" :disabled="p.aktif === false" class="bg-md3-primary hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-[11px] font-bold shadow-sm transition disabled:opacity-40"><i class="fa-solid fa-toolbox mr-1"></i> Pakai</button>
+                    <template x-if="canEditPaket(p)"><button type="button" @click="openPaketModal(p)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-[11px] font-bold transition"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit</button></template>
+                    <template x-if="canEditPaket(p)"><button type="button" @click="deletePaket(p)" :disabled="actionLoading" class="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-2 rounded-xl text-[11px] font-bold transition disabled:opacity-50"><i class="fa-solid fa-trash-can mr-1"></i> Hapus</button></template>
+                </div>
+            </div>
+        </template>
+    </div>
+    <p x-show="!paketLoading && filteredPaket.length === 0" class="text-center text-slate-400 text-sm py-8 font-medium">Belum ada paket alat.</p>
+</div>
+
             <!-- ================= TAB 3: INVENTARIS ALAT ================= -->
             <div x-show="activeTab === 'alat'" class="space-y-4" x-cloak>
-                <div class="bg-white px-5 py-3 rounded-[24px] border border-md3-surfaceVariant shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 max-w-5xl mx-auto">
-                    <input type="text" x-model="searchAlat" @input="currentPageAlat = 1" placeholder="Cari kode, nama, atau merk..." class="p-3 border border-md3-surfaceVariant rounded-2xl text-xs w-full sm:w-80 focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
-                    <div class="flex space-x-2 w-full sm:w-auto justify-end">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col gap-3">
+                    <input type="text" x-model="searchAlat" @input="currentPageAlat = 1" placeholder="Cari kode, nama, atau merk..." class="p-3 border border-slate-200 rounded-2xl text-xs w-full focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
+                    <div class="flex flex-wrap gap-2 w-full">
+                        <button type="button" @click="openQrScan('cariAlat')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-md3-full text-xs flex items-center space-x-1 transition whitespace-nowrap"><i class="fa-solid fa-qrcode"></i><span>Scan</span></button>
+                        <button type="button" x-show="isAdmin" @click="cetakLabelQr()" class="bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold px-4 py-2.5 rounded-md3-full text-xs flex items-center space-x-1 transition whitespace-nowrap" title="Cetak label QR untuk alat yang tampil"><i class="fa-solid fa-print"></i><span>Label QR</span></button>
                         <button @click="exportAlatToExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-md3-full text-xs flex items-center space-x-1 shadow transition"><i class="fa-solid fa-file-excel"></i><span class="hidden sm:inline">Export</span></button>
                         <template x-if="userRole === 'admin'"><div class="flex space-x-2"><button @click="downloadTemplate('alat')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-md3-full text-xs transition">Template</button><label class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-md3-full text-xs cursor-pointer transition">Impor Excel<input type="file" accept=".xlsx,.xls,.csv" class="hidden" @change="importExcel('alat', $event)"></label></div></template>
                         <template x-if="userRole === 'admin'"><button @click="openModal('alat')" class="bg-md3-primary hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-md3-full text-xs shadow transition">+ Tambah Alat</button></template>
                     </div>
                 </div>
-                <div class="bg-white rounded-[24px] border border-md3-surfaceVariant shadow-sm overflow-hidden max-w-5xl mx-auto">
-                    <div class="overflow-x-auto hidden md:block">
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto hidden xl:block">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900 text-white uppercase font-semibold">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
                                 <tr>
                                     <th class="p-3.5">Kode Alat</th>
                                     <th class="p-3.5">Nama Alat & Merk</th>
@@ -592,10 +755,10 @@
                                     <tr class="hover:bg-slate-50 transition">
                                         <td class="p-3.5 font-mono font-bold text-md3-primary" x-text="alat.kodeAlat"></td>
                                         <td class="p-3.5"><p class="font-bold text-slate-900" x-text="alat.namaAlat"></p><p class="text-[10px] text-slate-400" x-text="alat.merk || '-'"></p></td>
-                                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-md3-full bg-slate-100 text-slate-700 font-semibold" x-text="alat.kategori"></span></td>
+                                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-md3-full bg-slate-100 text-slate-700 font-semibold whitespace-nowrap" x-text="alat.kategori"></span></td>
                                         <td class="p-3.5 font-mono text-slate-700 font-semibold" x-text="alat.lokasiRak || '-'"></td>
                                         <td class="p-3.5 text-center font-bold text-slate-900" x-text="alat.jumlahTotal"></td>
-                                        <td class="p-3.5 text-center"><span class="px-2.5 py-1 rounded-md3-full bg-emerald-100 text-emerald-800 font-bold shadow-sm" x-text="alat.jumlahTersedia + ' Unit'"></span></td>
+                                        <td class="p-3.5 text-center"><span class="px-2.5 py-1 rounded-md3-full bg-emerald-100 text-emerald-800 font-bold whitespace-nowrap" x-text="alat.jumlahTersedia + ' Unit'"></span></td>
                                         <td class="p-3.5 text-center">
                                             <div class="flex justify-center gap-1.5">
                                                 <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-xl font-bold text-[10px]" x-text="'B:' + (alat.kondisiBaik !== undefined ? alat.kondisiBaik : alat.jumlahTotal)"></span>
@@ -620,7 +783,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="md:hidden divide-y divide-slate-100">
+                    <div class="xl:hidden divide-y divide-slate-100">
                         <template x-for="alat in paginatedAlat" :key="'m' + alat.id">
                             <div class="p-4 space-y-2">
                                 <div class="flex justify-between items-start gap-2">
@@ -667,18 +830,18 @@
 
             <!-- ================= TAB 4: INVENTARIS BAHAN ================= -->
             <div x-show="activeTab === 'opname'" class="space-y-4" x-cloak>
-                <div class="bg-white px-5 py-3 rounded-[24px] border border-md3-surfaceVariant shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 max-w-5xl mx-auto">
-                    <input type="text" x-model="searchBahan" @input="currentPageOpname = 1" placeholder="Cari bahan praktik..." class="p-3 border border-md3-surfaceVariant rounded-2xl text-xs w-full sm:w-80 focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
-                    <div class="flex space-x-2 w-full sm:w-auto justify-end">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col gap-3">
+                    <input type="text" x-model="searchBahan" @input="currentPageOpname = 1" placeholder="Cari bahan praktik..." class="p-3 border border-slate-200 rounded-2xl text-xs w-full focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
+                    <div class="flex flex-wrap gap-2 w-full">
                         <button @click="exportBahanToExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-md3-full text-xs flex items-center space-x-1 shadow transition"><i class="fa-solid fa-file-excel"></i><span class="hidden sm:inline">Export</span></button>
                         <template x-if="userRole === 'admin'"><div class="flex space-x-2"><button @click="downloadTemplate('bahan')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-md3-full text-xs transition">Template</button><label class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-md3-full text-xs cursor-pointer transition">Impor Excel<input type="file" accept=".xlsx,.xls,.csv" class="hidden" @change="importExcel('bahan', $event)"></label></div></template>
                         <template x-if="userRole === 'admin'"><button @click="openModal('bahan')" class="bg-md3-primary hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-md3-full text-xs shadow transition">+ Tambah Bahan</button></template>
                     </div>
                 </div>
-                <div class="bg-white rounded-[24px] border border-md3-surfaceVariant shadow-sm overflow-hidden max-w-5xl mx-auto">
-                    <div class="overflow-x-auto hidden md:block">
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto hidden xl:block">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900 text-white uppercase font-semibold">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
                                 <tr>
                                     <th class="p-3.5">Kode</th>
                                     <th class="p-3.5">Nama Bahan</th>
@@ -717,7 +880,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="md:hidden divide-y divide-slate-100">
+                    <div class="xl:hidden divide-y divide-slate-100">
                         <template x-for="bahan in paginatedBahan" :key="'m' + bahan.id">
                             <div class="p-4 space-y-2">
                                 <div class="flex justify-between items-start gap-2">
@@ -760,9 +923,9 @@
 
             <!-- ================= TAB 5: PENGGUNAAN BAHAN ================= -->
             <div x-show="activeTab === 'penggunaan'" class="space-y-4" x-cloak>
-                <div class="bg-white p-4 rounded-[24px] border border-md3-surfaceVariant shadow-sm max-w-5xl mx-auto space-y-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
                     <div class="flex flex-col sm:flex-row gap-3">
-                        <input type="search" x-model="searchUsage" @input="currentPageUsage = 1" placeholder="Cari bahan, kelas, topik, atau instruktur..." class="flex-1 p-3 border border-md3-surfaceVariant rounded-2xl text-sm sm:text-xs focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
+                        <input type="search" x-model="searchUsage" @input="currentPageUsage = 1" placeholder="Cari bahan, kelas, topik, atau instruktur..." class="flex-1 p-3 border border-slate-200 rounded-2xl text-sm sm:text-xs focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
                         <button @click="openModal('usage')" class="bg-md3-primary hover:bg-blue-800 text-white font-bold px-5 py-3 sm:py-2.5 rounded-md3-full text-xs shadow transition whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> <span x-text="isStaff ? 'Catat Pemakaian' : 'Ajukan Pemakaian'"></span></button>
                     </div>
                     <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs">
@@ -776,10 +939,10 @@
                     </div>
                     <p class="text-[11px] text-slate-500">Stok bahan baru berkurang setelah pengajuan <b>divalidasi</b> oleh Toolman/Guru.</p>
                 </div>
-                <div class="bg-white rounded-[24px] border border-md3-surfaceVariant shadow-sm overflow-hidden max-w-5xl mx-auto">
-                    <div class="overflow-x-auto hidden md:block">
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto hidden xl:block">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900 text-white uppercase font-semibold">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
                                 <tr><th class="p-3.5">Waktu</th><th class="p-3.5">Bahan</th><th class="p-3.5">Kelas / Topik</th><th class="p-3.5">Pemohon / Instruktur</th><th class="p-3.5 text-center">Status</th><th class="p-3.5 text-right">Aksi</th></tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -792,7 +955,7 @@
                                         </td>
                                         <td class="p-3.5 text-slate-700"><span x-text="u.kelas"></span><p class="text-[11px] text-slate-500" x-text="u.topik"></p></td>
                                         <td class="p-3.5 text-slate-700"><span x-text="u.namaPencatat || '-'"></span><p class="text-[11px] text-slate-500" x-text="'Instruktur: ' + (u.instruktur || '-')"></p></td>
-                                        <td class="p-3.5 text-center"><span class="px-3 py-1 rounded-md3-full text-[10px] font-bold uppercase whitespace-nowrap" :class="statusClass(u.status)" x-text="u.status"></span></td>
+                                        <td class="p-3.5 text-center"><span class="px-3 py-1 rounded-md3-full text-[10px] font-bold whitespace-nowrap" :class="statusClass(u.status)" x-text="u.status"></span></td>
                                         <td class="p-3.5 text-right"><div class="flex justify-end flex-wrap gap-1.5 items-center"><button @click="showUsageDetail(u)" class="p-2 text-blue-600 hover:bg-blue-100 rounded-xl bg-blue-50 transition" title="Lihat detail"><i class="fa-solid fa-circle-info"></i></button>
 <template x-if="isStaff && u.status === 'Menunggu Validasi'"><button @click="validateUsage(u)" :disabled="actionLoading" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl text-[11px] font-bold shadow-sm transition disabled:opacity-50">Validasi</button></template>
 <template x-if="isStaff && u.status === 'Menunggu Validasi'"><button @click="rejectUsage(u)" :disabled="actionLoading" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-xl text-[11px] font-semibold transition disabled:opacity-50">Tolak</button></template>
@@ -806,7 +969,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="md:hidden divide-y divide-slate-100">
+                    <div class="xl:hidden divide-y divide-slate-100">
                         <template x-for="u in paginatedUsageLogs" :key="'m' + u.id">
                             <div class="p-4 space-y-2.5">
                                 <div class="flex justify-between items-start gap-2">
@@ -814,7 +977,7 @@
                                         <p class="font-bold text-slate-900 text-sm" x-text="u.kelas + ' — ' + u.topik"></p>
                                         <p class="text-[11px] text-slate-500" x-text="formatDateTime(u.timestamp) + ' • ' + (u.namaPencatat || '-')"></p>
                                     </div>
-                                    <span class="px-2.5 py-1 rounded-md3-full text-[10px] font-bold uppercase shrink-0" :class="statusClass(u.status)" x-text="u.status"></span>
+                                    <span class="px-2.5 py-1 rounded-md3-full text-[10px] font-bold shrink-0" :class="statusClass(u.status)" x-text="u.status"></span>
                                 </div>
                                 <div class="bg-slate-50 rounded-2xl p-3 text-xs space-y-1">
                                     <template x-for="(it, i) in u.items" :key="i"><div class="flex justify-between gap-2"><span class="font-semibold text-slate-800" x-text="it.namaBahan"></span><span class="font-bold text-red-600 shrink-0" x-text="'-' + it.jumlah + ' ' + (it.satuan || '')"></span></div></template>
@@ -881,17 +1044,17 @@
                 </div>
 
                 <!-- FILTER BAR & PILIH TANGGAL CETAK PDF -->
-                <div class="bg-white p-5 rounded-[24px] border border-md3-surfaceVariant shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 no-print max-w-5xl mx-auto">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 no-print">
                     <div>
                         <h3 class="font-bold text-slate-900 text-base">Filter & Cetak Laporan Bengkel</h3>
                         <p class="text-xs text-md3-outline">Pilih periode bulan, modul laporan, dan tanggal tanda tangan PDF</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-                        <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-2xl text-xs shadow-sm">
+                        <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-2xl text-xs">
                             <i class="fa-solid fa-calendar text-amber-500"></i><span class="font-bold text-slate-700">Bulan:</span>
                             <input type="month" x-model="reportMonth" class="bg-transparent font-bold focus:outline-none text-slate-800 cursor-pointer">
                         </div>
-                        <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-2xl text-xs shadow-sm">
+                        <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-2xl text-xs">
                             <i class="fa-solid fa-filter text-md3-primary"></i><span class="font-bold text-slate-700">Modul:</span>
                             <select x-model="reportFilterType" class="bg-transparent font-bold focus:outline-none text-slate-800 cursor-pointer max-w-[150px]">
                                 <option value="semua">Semua Laporan (Lengkap)</option>
@@ -901,7 +1064,7 @@
                                 <option value="stok_opname">4. Inventaris Bahan</option>
                             </select>
                         </div>
-                        <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-2xl text-xs shadow-sm">
+                        <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-2xl text-xs">
                             <i class="fa-solid fa-calendar-day text-emerald-700"></i><span class="font-bold text-slate-700">Tgl Cetak:</span>
                             <input type="date" x-model="reportPrintDate" class="bg-transparent font-bold focus:outline-none text-slate-800 cursor-pointer w-[110px]">
                         </div>
@@ -912,14 +1075,14 @@
                 </div>
 
                 <!-- LAPORAN 1: REKAPITULASI PEMINJAMAN ALAT -->
-                <div x-show="reportFilterType === 'semua' || reportFilterType === 'peminjaman'" class="bg-white rounded-[24px] border border-md3-surfaceVariant shadow-sm overflow-hidden p-5 space-y-3">
-                    <h4 class="font-bold text-slate-900 text-xs uppercase flex items-center space-x-2">
+                <div x-show="reportFilterType === 'semua' || reportFilterType === 'peminjaman'" class="bg-white rounded-2xl border border-slate-200 overflow-hidden p-5 space-y-3">
+                    <h4 class="font-bold text-slate-900 text-xs flex items-center space-x-2">
                         <span class="w-2.5 h-2.5 rounded-md3-full bg-md3-primary"></span>
                         <span>1. Rekapitulasi Peminjaman Alat Praktik (Periode: <span x-text="selectedMonthName"></span>)</span>
                     </h4>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900 text-white uppercase font-semibold">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
                                 <tr>
                                     <th class="p-3">No</th>
                                     <th class="p-3">Kode TRX</th>
@@ -959,14 +1122,14 @@
                 </div>
 
                 <!-- LAPORAN 2: REKAPITULASI PENGGUNAAN BAHAN -->
-                <div x-show="reportFilterType === 'semua' || reportFilterType === 'penggunaan'" class="bg-white rounded-[24px] border border-md3-surfaceVariant shadow-sm overflow-hidden p-5 space-y-3">
-                    <h4 class="font-bold text-slate-900 text-xs uppercase flex items-center space-x-2">
+                <div x-show="reportFilterType === 'semua' || reportFilterType === 'penggunaan'" class="bg-white rounded-2xl border border-slate-200 overflow-hidden p-5 space-y-3">
+                    <h4 class="font-bold text-slate-900 text-xs flex items-center space-x-2">
                         <span class="w-2.5 h-2.5 rounded-md3-full bg-md3-primary"></span>
                         <span>2. Rekapitulasi Penggunaan Bahan Praktik (Periode: <span x-text="selectedMonthName"></span>)</span>
                     </h4>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900 text-white uppercase font-semibold">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
                                 <tr>
                                     <th class="p-3">No</th>
                                     <th class="p-3">Waktu</th>
@@ -1000,9 +1163,9 @@
                 </div>
 
                 <!-- LAPORAN 3: LAPORAN KONDISI INVENTARIS ALAT -->
-                <div x-show="reportFilterType === 'semua' || reportFilterType === 'kondisi_alat'" class="bg-white rounded-[24px] border border-md3-surfaceVariant shadow-sm overflow-hidden p-5 space-y-3">
+                <div x-show="reportFilterType === 'semua' || reportFilterType === 'kondisi_alat'" class="bg-white rounded-2xl border border-slate-200 overflow-hidden p-5 space-y-3">
                     <div class="flex justify-between items-center mb-2">
-                        <h4 class="font-bold text-slate-900 text-xs uppercase flex items-center space-x-2">
+                        <h4 class="font-bold text-slate-900 text-xs flex items-center space-x-2">
                             <span class="w-2.5 h-2.5 rounded-md3-full bg-md3-primary"></span>
                             <span>3. Laporan Kondisi Inventaris Alat</span>
                         </h4>
@@ -1018,7 +1181,7 @@
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900 text-white uppercase font-semibold">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
                                 <tr><th class="p-3">No</th><th class="p-3">Kode Alat</th><th class="p-3">Nama Alat & Merk</th><th class="p-3 text-center">Total Unit</th><th class="p-3 text-center">Tersedia</th><th class="p-3 text-center">Kondisi Baik</th><th class="p-3 text-center">Perlu Servis</th><th class="p-3 text-center">Rusak</th></tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -1047,9 +1210,9 @@
                 </div>
 
                 <!-- LAPORAN 4: LAPORAN INVENTARIS BAHAN PRAKTIK -->
-                <div x-show="reportFilterType === 'semua' || reportFilterType === 'stok_opname'" class="bg-white rounded-[24px] border border-md3-surfaceVariant shadow-sm overflow-hidden p-5 space-y-3">
+                <div x-show="reportFilterType === 'semua' || reportFilterType === 'stok_opname'" class="bg-white rounded-2xl border border-slate-200 overflow-hidden p-5 space-y-3">
                     <div class="flex justify-between items-center mb-2">
-                        <h4 class="font-bold text-slate-900 text-xs uppercase flex items-center space-x-2">
+                        <h4 class="font-bold text-slate-900 text-xs flex items-center space-x-2">
                             <span class="w-2.5 h-2.5 rounded-md3-full bg-md3-primary"></span>
                             <span>4. Laporan Inventaris Bahan Praktik</span>
                         </h4>
@@ -1065,7 +1228,7 @@
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900 text-white uppercase font-semibold">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
                                 <tr><th class="p-3">No</th><th class="p-3">Kode Bahan</th><th class="p-3">Nama Bahan</th><th class="p-3">Spesifikasi</th><th class="p-3 text-center">Satuan</th><th class="p-3 text-center">Stok Sistem</th><th class="p-3 text-center">Min Stok</th><th class="p-3 text-center">Status Stok</th></tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -1098,7 +1261,7 @@
                 </div>
 
                 <!-- TANDA TANGAN CETAK PDF -->
-                <div class="hidden print-only mt-10 pt-4 page-break-inside-avoid">
+                <div class="hidden print-only mt-10 pt-4 break-inside-avoid">
                     <div class="flex justify-between text-xs text-black">
                         <div class="text-center">
                             <p>Mengetahui,</p>
@@ -1120,7 +1283,7 @@
 
             <!-- ================= TAB 7: AUDIT LOG DENGAN PAGINASI CURSOR & MIGRATION UTILITY ================= -->
             <div x-show="activeTab === 'audit' && userRole === 'admin'" class="space-y-4" x-cloak>
-                <div class="bg-white p-4 rounded-[20px] shadow-sm max-w-5xl mx-auto border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                     <div>
                         <p class="font-bold text-slate-900"><i class="fa-solid fa-list-check mr-1 text-md3-primary"></i> Catatan Audit</p>
                         <p class="text-[11px] text-slate-600" x-text="auditStatusMessage"></p>
@@ -1130,9 +1293,9 @@
                 </div>
 
                 <!-- SEARCH & FILTER BAR -->
-                <div class="bg-white px-5 py-3 rounded-[24px] border border-md3-surfaceVariant shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 max-w-5xl mx-auto">
+                <div class="bg-white px-5 py-3 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
                     <div class="flex items-center space-x-2 w-full sm:w-80">
-                        <input type="text" x-model="searchAudit" placeholder="Cari aksi, user, rincian pada data dimuat..." class="p-3 border border-md3-surfaceVariant rounded-2xl text-xs w-full focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
+                        <input type="text" x-model="searchAudit" placeholder="Cari aksi, user, rincian pada data dimuat..." class="p-3 border border-slate-200 rounded-2xl text-xs w-full focus:ring-2 focus:ring-md3-primary focus:outline-none bg-slate-50">
                     </div>
                     <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
                         <template x-if="searchAudit">
@@ -1143,10 +1306,10 @@
                 </div>
 
                 <!-- AUDIT LOG TABLE -->
-                <div class="bg-white rounded-[24px] border border-md3-surfaceVariant shadow-sm overflow-hidden max-w-5xl mx-auto">
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900 text-white uppercase font-semibold">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
                                 <tr><th class="p-3.5">Waktu</th><th class="p-3.5">Aksi</th><th class="p-3.5">User/Admin</th><th class="p-3.5">Rincian</th></tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -1186,7 +1349,7 @@
 
 <!-- MODAL PROFIL (wajib saat login pertama) -->
 <div x-data x-cloak x-show="isAuthenticated && (needsProfile || $store.modals.profile)" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-900/70 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] w-full sm:max-w-md p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar">
         <div>
             <h3 class="font-bold text-slate-900" x-text="needsProfile ? 'Lengkapi Profil Anda' : 'Ubah Profil'"></h3>
             <p class="text-xs text-slate-500 mt-1">Data ini terisi otomatis pada form peminjaman dan pemakaian bahan. Nama mengikuti akun sekolah dan tidak dapat diubah.</p>
@@ -1209,7 +1372,7 @@
 
 <!-- MODAL PENGATURAN -->
 <div x-data x-show="$store.modals && $store.modals.settingsModal" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-2xl w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-2xl w-full p-6 shadow-2xl space-y-4" @click.stop>
         <div class="flex justify-between items-center border-b pb-3">
             <h3 class="font-bold text-slate-900 text-sm">Pengaturan Sistem Bengkel TSM</h3>
             <button @click="$store.modals.settingsModal = false" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
@@ -1277,7 +1440,7 @@
 
 <!-- MODAL FORM PINJAM MANDIRI MULTI-ITEM -->
 <div x-data x-show="$store.modals && $store.modals.studentLoan" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-xl w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-xl w-full p-6 shadow-2xl space-y-4" @click.stop>
         <div class="flex justify-between items-center border-b pb-3">
             <div>
                 <h3 class="font-bold text-slate-900 text-sm">Form Peminjaman Alat</h3>
@@ -1302,6 +1465,19 @@
                 <div><label class="font-bold block mb-1 text-slate-700">Rencana Tanggal Kembali <span class="text-red-500">*</span></label><input type="date" x-model="formStudentLoan.jatuhTempo" :min="loanMinDate" :max="loanMaxDate" required class="w-full p-3 sm:p-2.5 bg-slate-50 border rounded-xl text-sm sm:text-xs"></div>
                 <div><label class="font-bold block mb-1 text-slate-700">Keperluan</label><input type="text" x-model="formStudentLoan.keperluan" maxlength="200" placeholder="Contoh: Praktik overhaul mesin" class="w-full p-3 sm:p-2.5 bg-slate-50 border rounded-xl text-sm sm:text-xs"></div>
             </div>
+<div class="space-y-2">
+    <div x-show="paketAktif.length > 0" class="bg-violet-50 border border-violet-200 rounded-2xl p-3 space-y-2">
+        <label class="font-bold text-violet-900"><i class="fa-solid fa-box-open mr-1"></i> Pakai Paket Alat / Job Sheet (opsional)</label>
+        <div class="flex gap-2">
+            <select x-model="paketPilihId" class="flex-1 min-w-0 p-3 sm:p-2.5 bg-white border rounded-xl text-sm sm:text-xs">
+                <option value="">— Pilih paket —</option>
+                <template x-for="p in paketAktif" :key="p.id"><option :value="p.id" x-text="p.nama + ' (' + p.items.length + ' alat)'"></option></template>
+            </select>
+            <button type="button" @click="terapkanPaket()" :disabled="!paketPilihId" class="px-4 py-2 bg-violet-700 hover:bg-violet-800 text-white font-bold rounded-xl transition disabled:opacity-40">Isi</button>
+        </div>
+    </div>
+    <button type="button" @click="openQrScan('loan')" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition"><i class="fa-solid fa-qrcode mr-1"></i> Scan QR alat untuk menambah</button>
+</div>
             <div class="space-y-3">
                 <div class="flex justify-between items-center gap-2">
                     <label class="font-bold text-slate-900"><i class="fa-solid fa-toolbox mr-1 text-md3-primary"></i> Alat yang Dipinjam <span class="font-normal text-slate-400" x-text="'(' + formStudentLoan.items.length + '/' + 15 + ')'"></span></label>
@@ -1344,7 +1520,7 @@
 
 <!-- MODAL EDIT PEMINJAMAN ALAT -->
 <div x-data x-show="$store.modals && $store.modals.editLoan" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
         <h3 class="font-bold text-slate-900 text-sm border-b pb-2">Edit Data Peminjam</h3>
         <form @submit.prevent="updateLoan()" class="space-y-3 text-xs" x-data>
             <div><label class="font-bold block mb-1">Nama Peminjam</label><input type="text" x-model="formEditLoan.namaPeminjam" required class="w-full p-2.5 border rounded-xl focus:ring-2 focus:ring-md3-primary focus:outline-none"></div>
@@ -1364,7 +1540,7 @@
 
 <!-- MODAL DETAIL PEMINJAMAN ALAT -->
 <div x-data x-show="$store.modals && $store.modals.loanDetail" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
         <div class="flex justify-between items-center border-b pb-3">
             <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 bg-blue-100 text-md3-primary rounded-2xl flex items-center justify-center shadow-inner"><i class="fa-solid fa-address-card text-lg"></i></div>
@@ -1400,7 +1576,7 @@
                     <p class="text-[11px] text-slate-600" x-text="'Rencana kembali: ' + (selectedLoanDetail.jatuhTempo || '-')"></p>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white border rounded-2xl p-3 text-center"><p class="text-[10px] text-slate-500 font-semibold mb-1">Status</p><span class="px-2.5 py-1 rounded-md3-full text-[10px] font-bold uppercase" :class="statusClass(selectedLoanDetail.status)" x-text="selectedLoanDetail.status"></span></div>
+                    <div class="bg-white border rounded-2xl p-3 text-center"><p class="text-[10px] text-slate-500 font-semibold mb-1">Status</p><span class="px-2.5 py-1 rounded-md3-full text-[10px] font-bold" :class="statusClass(selectedLoanDetail.status)" x-text="selectedLoanDetail.status"></span></div>
                     <div class="bg-white border rounded-2xl p-3 text-center"><p class="text-[10px] text-slate-500 font-semibold mb-1">Kondisi Kembali</p><p class="font-bold text-sm text-slate-900" x-text="kondisiSummary(selectedLoanDetail)"></p></div>
                 </div>
                 <template x-if="Array.isArray(selectedLoanDetail.riwayatKembali) && selectedLoanDetail.riwayatKembali.length">
@@ -1423,7 +1599,7 @@
 
 <!-- MODAL DETAIL PENGGUNAAN BAHAN -->
 <div x-data x-show="$store.modals && $store.modals.usageDetail" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
         <div class="flex justify-between items-center border-b pb-3">
             <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center shadow-inner"><i class="fa-solid fa-oil-can text-lg"></i></div>
@@ -1434,7 +1610,7 @@
         <template x-if="selectedUsageDetail">
             <div class="space-y-4 text-xs">
                 <div class="bg-amber-50/50 p-4 rounded-2xl border border-amber-100 space-y-2">
-                    <div class="flex justify-between items-center"><p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide">Bahan</p><span class="px-2.5 py-1 rounded-md3-full text-[10px] font-bold uppercase" :class="statusClass(selectedUsageDetail.status)" x-text="selectedUsageDetail.status"></span></div>
+                    <div class="flex justify-between items-center"><p class="text-[10px] text-slate-500 font-semibold">Bahan</p><span class="px-2.5 py-1 rounded-md3-full text-[10px] font-bold" :class="statusClass(selectedUsageDetail.status)" x-text="selectedUsageDetail.status"></span></div>
                     <template x-for="(it, i) in selectedUsageDetail.items" :key="i"><div class="flex justify-between gap-2 bg-white rounded-xl border p-2.5"><span class="font-bold text-slate-900" x-text="it.namaBahan"></span><span class="font-black text-red-600 shrink-0" x-text="'-' + it.jumlah + ' ' + (it.satuan || '')"></span></div></template>
                 </div>
                 <div class="bg-white border rounded-2xl p-4 space-y-3">
@@ -1458,7 +1634,7 @@
 
 <!-- MODAL TAMBAH / EDIT ALAT INVENTARIS BARU -->
 <div x-data x-show="$store.modals && $store.modals.alat" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-lg w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-lg w-full p-6 shadow-2xl space-y-4" @click.stop>
         <div class="flex justify-between items-center border-b pb-3">
             <div class="flex items-center space-x-3">
                 <div class="w-9 h-9 bg-blue-100 text-md3-primary rounded-2xl flex items-center justify-center shadow-inner"><i class="fa-solid fa-wrench"></i></div>
@@ -1512,7 +1688,7 @@
 
 <!-- MODAL TAMBAH BAHAN PRAKTIK -->
 <div x-data x-show="$store.modals && $store.modals.bahan" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
         <h3 class="font-bold text-slate-900 text-sm border-b pb-2">Tambah Bahan Praktik Baru</h3>
         <form @submit.prevent="saveBahan()" class="space-y-3 text-xs" x-data>
             <div><label class="font-bold block mb-1">Kode Bahan</label><input type="text" x-model="formBahan.kodeBahan" required placeholder="BHN-TSM-03" class="w-full p-2.5 border rounded-xl font-mono focus:ring-2 focus:ring-md3-primary focus:outline-none"></div>
@@ -1533,7 +1709,7 @@
 
 <!-- MODAL PEMAKAIAN BAHAN (MULTI-BAHAN) -->
 <div x-data x-show="$store.modals && $store.modals.usage" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-xl w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-xl w-full p-6 shadow-2xl space-y-4" @click.stop>
         <div class="flex justify-between items-center border-b pb-3">
             <div><h3 class="font-bold text-slate-900 text-sm" x-text="isStaff ? 'Catat Penggunaan Bahan Praktik' : 'Ajukan Pemakaian Bahan Praktik'"></h3><p class="text-[11px] text-md3-outline">Stok baru berkurang setelah divalidasi Toolman/Guru</p></div>
             <button @click="$store.modals.usage = false" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
@@ -1586,7 +1762,7 @@
 
 <!-- MODAL OPNAME STOK BAHAN -->
 <div x-data x-show="$store.modals && $store.modals.opname" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-md w-full p-6 shadow-2xl space-y-4" @click.stop>
         <div class="flex justify-between items-center border-b pb-2">
             <h3 class="font-bold text-slate-900 text-sm">Penyesuaian &amp; Opname Stok Bahan</h3>
             <button @click="$store.modals.opname = false" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -1609,7 +1785,7 @@
 
 <!-- MODAL PENGEMBALIAN ALAT -->
 <div x-data x-show="$store.modals && $store.modals.return" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-sm w-full p-6 shadow-2xl space-y-4" @click.stop>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-sm w-full p-6 shadow-2xl space-y-4" @click.stop>
         <h3 class="font-bold text-slate-900 text-sm border-b pb-2">Pengembalian Alat</h3>
         <div class="bg-slate-50 rounded-xl border p-3 text-xs" x-show="selectedLoanReturn">
             <p class="font-bold text-slate-900" x-text="selectedLoanReturn?.namaAlat"></p>
@@ -1638,8 +1814,8 @@
 
 <!-- MODAL KONFIRMASI HAPUS -->
 <div x-data x-show="$store.modals && $store.modals.confirmDelete && $store.modals.confirmDelete.show" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white rounded-t-[28px] sm:rounded-[28px] max-h-[92vh] overflow-y-auto custom-scrollbar max-w-sm w-full p-6 shadow-2xl space-y-4 text-center" @click.stop>
-        <div class="w-12 h-12 bg-red-100 text-red-600 rounded-md3-full flex items-center justify-center mx-auto text-xl shadow-inner"><i class="fa-solid fa-trash-can"></i></div>
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-sm w-full p-6 shadow-2xl space-y-4 text-center" @click.stop>
+        <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-red-100 text-red-600 rounded-md3-full flex items-center justify-center mx-auto text-xl shadow-inner"><i class="fa-solid fa-trash-can"></i></div>
         <h3 class="font-bold text-slate-900 text-base">Hapus Data Ini?</h3>
         <p class="text-xs text-slate-500" x-text="'Hapus ' + $store.modals.confirmDelete.name + '?'"></p>
         <div class="flex space-x-2 pt-2">
@@ -1660,7 +1836,7 @@
             <p x-show="mutasiLoading" class="p-4 text-slate-500">Memuat...</p>
             <p x-show="!mutasiLoading && mutasiList.length === 0" class="p-4 text-slate-500">Belum ada riwayat mutasi untuk bahan ini.</p>
             <table x-show="mutasiList.length > 0" class="w-full text-left">
-                <thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="p-2">Waktu</th><th class="p-2">Jenis</th><th class="p-2 text-right">Sebelum</th><th class="p-2 text-right">Jumlah</th><th class="p-2 text-right">Sesudah</th><th class="p-2">Catatan</th><th class="p-2">Oleh</th></tr></thead>
+                <thead class="bg-slate-50 text-slate-500"><tr><th class="p-2">Waktu</th><th class="p-2">Jenis</th><th class="p-2 text-right">Sebelum</th><th class="p-2 text-right">Jumlah</th><th class="p-2 text-right">Sesudah</th><th class="p-2">Catatan</th><th class="p-2">Oleh</th></tr></thead>
                 <tbody class="divide-y"><template x-for="m in mutasiList" :key="m.id"><tr>
                     <td class="p-2 text-slate-500" x-text="formatDateTime(m.timestamp)"></td>
                     <td class="p-2 font-bold" :class="m.jenis === 'keluar' ? 'text-red-600' : (m.jenis === 'opname' ? 'text-amber-600' : 'text-emerald-700')" x-text="m.jenis"></td>
@@ -1694,6 +1870,77 @@
             <p x-show="servisList.length === 0" class="text-slate-400">Belum ada riwayat.</p>
             <template x-for="l in servisList" :key="l.id"><p class="py-1 border-b text-slate-600" x-text="formatDateTime(l.timestamp) + ' • ' + l.jumlah + ' unit ' + l.asal + ' → ' + l.hasil + (l.biaya ? ' • Rp ' + Number(l.biaya).toLocaleString('id-ID') : '') + (l.catatan ? ' • ' + l.catatan : '')"></p></template>
         </div>
+    </div>
+</div>
+
+<!-- TAHAP 2: MODAL PAKET ALAT -->
+<div x-show="modalPaket" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4 no-print">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto custom-scrollbar max-w-xl w-full p-6 shadow-2xl space-y-4" @click.stop>
+        <div class="flex justify-between items-center border-b pb-3">
+            <div>
+                <h3 class="font-bold text-slate-900 text-sm" x-text="formPaket.id ? 'Edit Paket Alat' : 'Buat Paket Alat Baru'"></h3>
+                <p class="text-[11px] text-md3-outline">Kumpulan alat untuk satu job sheet praktik</p>
+            </div>
+            <button type="button" @click="modalPaket = false" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form @submit.prevent="savePaket()" class="space-y-3 text-xs">
+            <div><label class="font-bold block mb-1 text-slate-700">Nama Paket / Job Sheet <span class="text-red-500">*</span></label><input type="text" x-model="formPaket.nama" required maxlength="100" placeholder="Contoh: Tune Up Motor Injeksi" class="w-full p-3 sm:p-2.5 bg-slate-50 border rounded-xl text-sm sm:text-xs focus:ring-2 focus:ring-md3-primary focus:outline-none"></div>
+            <div><label class="font-bold block mb-1 text-slate-700">Deskripsi</label><input type="text" x-model="formPaket.deskripsi" maxlength="300" placeholder="Opsional" class="w-full p-3 sm:p-2.5 bg-slate-50 border rounded-xl text-sm sm:text-xs focus:ring-2 focus:ring-md3-primary focus:outline-none"></div>
+            <label class="flex items-center gap-2 font-bold"><input type="checkbox" x-model="formPaket.aktif" class="w-4 h-4"> Paket aktif (dapat dipakai siswa)</label>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center gap-2">
+                    <label class="font-bold text-slate-900"><i class="fa-solid fa-toolbox mr-1 text-md3-primary"></i> Isi Paket <span class="font-normal text-slate-400" x-text="'(' + formPaket.items.length + '/' + 15 + ')'"></span></label>
+                    <button type="button" @click="addPaketItem()" class="bg-md3-primaryContainer text-md3-primary font-bold px-3 py-2 rounded-md3-full text-xs transition shadow-sm hover:bg-blue-200 whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> Tambah Alat</button>
+                </div>
+                <template x-for="(item, index) in formPaket.items" :key="index">
+                    <div class="p-3 bg-slate-50 rounded-2xl border relative space-y-2" x-data="{ openDropdown: false }" @click.outside="openDropdown = false">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-slate-700 text-[11px]" x-text="'Alat #' + (index + 1)"></span>
+                            <template x-if="formPaket.items.length > 1"><button type="button" @click="removePaketItem(index)" class="text-red-500 hover:text-red-700 p-1"><i class="fa-solid fa-trash-can text-xs"></i></button></template>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="col-span-2 relative">
+                                <input type="text" x-model="item.searchAlatQuery" @focus="openDropdown = true" @input="item.alatId = ''; openDropdown = true" @keydown.escape="openDropdown = false" autocomplete="off" placeholder="Cari kode / nama alat..." class="w-full p-3 sm:p-2.5 border rounded-xl text-sm sm:text-xs focus:ring-2 focus:ring-md3-primary focus:outline-none" :class="item.alatId ? 'border-emerald-400 bg-emerald-50' : 'bg-white'">
+                                <div x-show="openDropdown" class="absolute z-30 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-56 overflow-y-auto custom-scrollbar" x-cloak>
+                                    <template x-for="a in filterPaketAlat(item.searchAlatQuery, index)" :key="a.id">
+                                        <button type="button" @click="pickPaketAlat(item, a); openDropdown = false" class="w-full text-left p-2.5 border-b border-slate-50 hover:bg-blue-50 flex justify-between items-center gap-2 text-xs">
+                                            <span class="min-w-0"><span class="font-mono text-[10px] text-md3-primary block" x-text="a.kodeAlat || '-'"></span><span class="font-bold text-slate-900 block truncate" x-text="a.namaAlat"></span></span>
+                                            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-md3-full bg-slate-100 text-slate-700" x-text="'Sisa ' + (a.jumlahTersedia || 0)"></span>
+                                        </button>
+                                    </template>
+                                    <template x-if="filterPaketAlat(item.searchAlatQuery, index).length === 0"><div class="p-2.5 text-center text-slate-400 text-xs">Alat tidak ditemukan</div></template>
+                                </div>
+                            </div>
+                            <div><input type="number" x-model.number="item.jumlah" min="1" step="1" required placeholder="Qty" class="w-full p-3 sm:p-2.5 bg-white border rounded-xl text-sm sm:text-xs font-bold text-center focus:ring-2 focus:ring-md3-primary focus:outline-none"></div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <div class="flex justify-end space-x-2 pt-3 border-t">
+                <button type="button" @click="modalPaket = false" class="px-4 py-3 sm:py-2.5 bg-slate-100 hover:bg-slate-200 font-bold rounded-md3-full transition">Batal</button>
+                <button type="submit" :disabled="actionLoading" class="px-5 py-3 sm:py-2.5 bg-md3-primary hover:bg-blue-800 text-white font-bold rounded-md3-full shadow transition disabled:opacity-50">Simpan Paket</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- TAHAP 2: MODAL SCAN QR -->
+<div x-show="qrScan.open" x-cloak class="fixed inset-0 z-[55] flex items-end sm:items-center justify-center bg-slate-900/70 backdrop-blur-sm p-0 sm:p-4 no-print">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md p-5 shadow-2xl space-y-3 text-xs max-h-[92vh] overflow-y-auto" @click.stop>
+        <div class="flex justify-between items-center border-b pb-2">
+            <div>
+                <h3 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-qrcode mr-1 text-md3-primary"></i> Scan QR Alat</h3>
+                <p class="text-[11px] text-md3-outline" x-text="qrScan.mode === 'loan' ? 'Setiap scan menambah 1 unit alat ke form peminjaman' : 'Hasil scan dipakai untuk mencari data'"></p>
+            </div>
+            <button type="button" @click="closeQrScan()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div id="qr-reader" class="w-full overflow-hidden rounded-2xl bg-slate-100 min-h-[240px]"></div>
+        <p class="font-semibold" :class="qrScan.err ? 'text-red-600' : 'text-slate-600'" x-text="qrScan.msg"></p>
+        <form @submit.prevent="submitQrManual()" class="flex gap-2">
+            <input type="text" x-model="qrScan.manual" autocomplete="off" placeholder="Atau ketik kode alat (mis. ALT-TSM-004)" class="flex-1 min-w-0 p-3 sm:p-2.5 border rounded-xl font-mono text-sm sm:text-xs focus:ring-2 focus:ring-md3-primary focus:outline-none">
+            <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold rounded-xl transition">Cari</button>
+        </form>
+        <button type="button" @click="closeQrScan()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-md3-full transition">Selesai</button>
     </div>
 </div>
 
@@ -1739,20 +1986,6 @@
         });
     });
 
-    // Audit log hanya ditulis oleh staf (admin/guru): rules menolak penulisan dari siswa.
-    async function createAuditLog(action, details) {
-        try {
-            const user = auth.currentUser;
-            if (!user) return;
-            const logId = crypto.randomUUID();
-            await db.collection('audit_logs').doc(logId).set({
-                id: logId, action, details: String(details).slice(0, 480),
-                userEmail: user.email.toLowerCase(),
-                timestamp: firebase.firestore.FieldValue.serverTimestamp()
-            });
-        } catch(e) { console.error("Audit log error:", e); }
-    }
-
     // Menulis audit log di transaksi/batch yang SAMA dengan perubahan datanya (atomik).
     function txAudit(t, action, details) {
         const id = crypto.randomUUID();
@@ -1782,6 +2015,30 @@
         const v = fn(); _mc[k] = { d: deps, v }; return v;
     }
     let _clockDay = '';
+
+    // ---------- QR & paket alat ----------
+    const QR_GEN_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    const QR_SCAN_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';
+    const MAX_PAKET_ITEMS = MAX_LOAN_ITEMS;   // paket harus muat di satu pengajuan
+
+    const _lazy = {};
+    function loadLib(src, isReady) {
+        if (isReady()) return Promise.resolve();
+        if (_lazy[src]) return _lazy[src];
+        _lazy[src] = new Promise((ok, no) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = ok;
+            s.onerror = () => { delete _lazy[src]; no(new Error('Pustaka QR gagal dimuat. Periksa koneksi internet.')); };
+            document.head.appendChild(s);
+        });
+        return _lazy[src];
+    }
+
+    let qrInstance = null;   // di luar state Alpine agar tidak dibungkus proxy reaktif
+
+    const fmtTgl = s => { const p = String(s || '').split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : String(s || '-'); };
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     function tsmApp() {
         return {
@@ -1832,7 +2089,7 @@
             _usageLive: [], _usageMonths: {}, _usageOverride: {},
             loanHistoryLoading: false, usageHistoryLoading: false,
             lastAuditDoc: null, hasMoreAudit: true, auditLoadingMore: false, auditLoading: false,
-            auditStatus: 'idle', auditStatusMessage: 'Belum dimuat.', auditLastSync: '-',
+            auditStatusMessage: 'Belum dimuat.', auditLastSync: '-',
 
             settings: {
                 namaAplikasi: 'SISTEM MANAJEMEN BENGKEL TSM',
@@ -1846,7 +2103,9 @@
                 jabatanToolman: 'Toolman / Pengelola Bengkel'
             },
 
-            formStudentLoan: { jatuhTempo: '', keperluan: '', items: [{ alatId: '', searchAlatQuery: '', jumlah: 1 }] },
+            formStudentLoan: { jatuhTempo: '', keperluan: '', paketId: '', items: [{ alatId: '', searchAlatQuery: '', jumlah: 1 }] },
+            formAlatBaseVersion: null,
+            moreOpen: false,
             formEditLoan: { id: '', namaPeminjam: '', kelas: '', noHp: '', jumlah: 1, status: '' },
             selectedLoanDetail: null, selectedUsageDetail: null,
             formAlat: { id: null, kodeAlat: '', namaAlat: '', jenis: 'Alat', tahunPerolehan: '', hargaPerolehan: '', sumberDana: '', kategori: 'Hand Tools', merk: '', lokasiRak: '', jumlahTotal: 1, kondisiBaik: 1, kondisiServis: 0, kondisiRusak: 0 },
@@ -1864,13 +2123,10 @@
             // ---- Peran ----
             get isAdmin() { return this.userRole === 'admin'; },
             get isStaff() { return this.userRole === 'admin' || this.userRole === 'guru'; },
-            get roleLabel() { return { admin: 'ADMIN / TOOLMAN', guru: 'GURU / INSTRUKTUR', siswa: 'SISWA' }[this.userRole] || 'SISWA'; },
-            get roleHint() {
-                if (this.userRole === 'admin') return 'Akses penuh: persetujuan peminjaman, inventaris, servis, stok opname, laporan, dan pengaturan.';
-                if (this.userRole === 'guru') return 'Dapat mengajukan peminjaman dan memvalidasi pemakaian bahan praktik.';
-                return 'Dapat melihat ketersediaan alat/bahan, mengajukan peminjaman, dan mengajukan pemakaian bahan.';
-            },
-
+            get roleLabel() { return { admin: 'Admin / Toolman', guru: 'Guru / Instruktur', siswa: 'Siswa' }[this.userRole] || 'Siswa'; },
+            get moreBadge() { return Number(this.lowStockCount || 0) + (this.isStaff ? Number(this.pendingUsageCount || 0) : 0); },
+            get pageTitle() { return { dashboard: 'Beranda', peminjaman: 'Peminjaman alat', paket: 'Paket alat', alat: 'Inventaris alat', opname: 'Inventaris bahan', penggunaan: 'Pemakaian bahan', laporan: 'Laporan dan cetak', audit: 'Audit log' }[this.activeTab] || ''; },
+            go(tab) { this.activeTab = tab; this.moreOpen = false; window.scrollTo(0, 0); },
             // =====================================================================
             // INISIALISASI & AUTENTIKASI
             // =====================================================================
@@ -1952,7 +2208,8 @@
                 clearTimeout(this._katalogTimer);
                 this._loansActive = []; this._loanMonths = {}; this._loanOverride = {};
                 this._usageLive = []; this._usageMonths = {}; this._usageOverride = {};
-                this.lastAuditDoc = null; this.hasMoreAudit = true; this.auditStatus = 'idle';
+                this.lastAuditDoc = null; this.hasMoreAudit = true;
+                this.paketList = []; this.paketPilihId = ''; this.reminded = {};
             },
 
             onTabChange(tab) {
@@ -2122,6 +2379,7 @@
                     }
 
                     this.loadGeneralSettings();
+                    this.loadPaket();
                 } catch (e) {
                     console.error("Gagal menginisialisasi listener:", e);
                     this.cloudStatus = 'error';
@@ -2295,18 +2553,17 @@
             // ---- Audit log: dimuat sekali (get), bukan realtime ----
             async loadAudit() {
                 if (!this.isAdmin || this.auditLoading) return;
-                this.auditLoading = true; this.auditStatus = 'connecting'; this.auditStatusMessage = 'Memuat 50 catatan terbaru...';
+                this.auditLoading = true; this.auditStatusMessage = 'Memuat 50 catatan terbaru...';
                 try {
                     const snap = await db.collection('audit_logs').orderBy('timestamp', 'desc').limit(50).get();
                     this.auditLogs = snap.docs.map(d => ({ ...d.data(), id: d.id }));
                     this.lastAuditDoc = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
                     this.hasMoreAudit = snap.docs.length >= 50;
-                    this.auditStatus = 'connected';
                     this.auditStatusMessage = 'Memuat ' + this.auditLogs.length + ' catatan audit terbaru.';
                     this.auditLastSync = new Date().toLocaleTimeString('id-ID');
                 } catch (e) {
                     console.error('Audit log error:', e);
-                    this.auditStatus = 'error'; this.auditStatusMessage = 'Error: ' + e.message;
+                    this.auditStatusMessage = 'Error: ' + e.message;
                 } finally {
                     this.auditLoading = false;
                 }
@@ -2398,6 +2655,7 @@
                             namaPeminjam: P.nama, kelas: P.kelas || '', nis: P.nis || '', noHp: P.noHp || '',
                             alatId: itm.alatId, kodeAlat: alat.kodeAlat || '', namaAlat: alat.namaAlat, jumlah: Number(itm.jumlah),
                             status: 'Menunggu Persetujuan', jatuhTempo: jt, keperluan,
+                            ...(F.paketId ? { paketId: F.paketId } : {}),
                             emailPengaju: me, peminjamRole: this.userRole,
                             createdAt: firebase.firestore.FieldValue.serverTimestamp()
                         });
@@ -2944,7 +3202,8 @@
                     }
                 }
                 if (type === 'studentLoan') {
-                    this.formStudentLoan = { jatuhTempo: localDateStr(), keperluan: '', items: [{ alatId: '', searchAlatQuery: '', jumlah: 1 }] };
+                    this.formStudentLoan = { jatuhTempo: localDateStr(), keperluan: '', paketId: '', items: [{ alatId: '', searchAlatQuery: '', jumlah: 1 }] };
+                    this.paketPilihId = '';
                 }
                 if (type === 'usage') {
                     const P = this.userProfile;
@@ -3311,11 +3570,7 @@
                 finally { this.actionLoading = false; }
             },
             async downloadExcel(data, prefix) {
-                if (!window.XLSX) {
-                    try {
-                        await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-                    } catch (e) { showToastGlobal('Gagal Ekspor', 'Library Excel tidak dapat dimuat. Periksa koneksi internet.', 'error'); return; }
-                }
+                try { await this._loadXLSX(); } catch (e) { showToastGlobal('Gagal Ekspor', e.message, 'error'); return; }
                 const ws = XLSX.utils.json_to_sheet(data);
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, 'Data');
@@ -3324,6 +3579,323 @@
             exportAlatToExcel() { this.downloadExcel(this.alatList.map((a,i)=>({No:i+1, Kode:a.kodeAlat, Nama:a.namaAlat, Merk:a.merk, Kategori:a.kategori, Lokasi:a.lokasiRak, Total:a.jumlahTotal, Tersedia:a.jumlahTersedia})), 'Alat'); },
             exportBahanToExcel() { this.downloadExcel(this.bahanList.map((b,i)=>({No:i+1, Kode:b.kodeBahan, Nama:b.namaBahan, Spesifikasi:b.spesifikasi || '-', Stok:b.stokSistem, Satuan:b.satuan, MinStok:b.minStok ?? 2})), 'Bahan'); },
 
+
+            // ---- Tahap 2: paket alat, QR, pengingat WA ----
+            paketList: [], paketLoading: false, paketSearch: '', paketPilihId: '', modalPaket: false,
+            formPaket: { id: null, nama: '', deskripsi: '', aktif: true, items: [{ alatId: '', searchAlatQuery: '', jumlah: 1 }] },
+            qrScan: { open: false, mode: 'loan', msg: '', err: false, manual: '' },
+            _lastScan: { kode: '', at: 0 },
+            reminded: {},
+
+            // ---- getter ----
+            get paketAktif() { return (this.paketList || []).filter(p => p.aktif !== false); },
+            get filteredPaket() {
+                const q = (this.paketSearch || '').toLowerCase().trim();
+                return (this.paketList || []).filter(p =>
+                    (this.isStaff || p.aktif !== false) &&
+                    ((p.nama || '') + ' ' + (p.deskripsi || '') + ' ' + (p.items || []).map(i => i.namaAlat).join(' ')).toLowerCase().includes(q));
+            },
+
+            // =============================================================
+            // 1. PAKET ALAT
+            // =============================================================
+            async loadPaket() {
+                if (!this.currentUser) return;
+                this.paketLoading = true;
+                try {
+                    const snap = await db.collection('paket_alat').get();   // 1 read per dokumen paket, sekali per login
+                    this.paketList = snap.docs.map(d => ({ ...d.data(), id: d.id }))
+                        .filter(p => Array.isArray(p.items))
+                        .sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
+                } catch (e) {
+                    console.warn('Paket alat:', e.message);
+                } finally {
+                    this.paketLoading = false;
+                }
+            },
+            paketItemOk(it) {
+                const a = (this.alatList || []).find(x => x.id === it.alatId);
+                return !!a && Number(a.jumlahTersedia || 0) >= Number(it.jumlah || 1);
+            },
+            canEditPaket(p) {
+                if (this.isAdmin) return true;
+                return this.userRole === 'guru' && String(p.dibuatOleh || '').toLowerCase() === String((this.currentUser && this.currentUser.email) || '').toLowerCase();
+            },
+            openPaketModal(p) {
+                if (!this.isStaff) { showToastGlobal('Akses Ditolak', 'Hanya guru/admin yang dapat mengelola paket alat.', 'error'); return; }
+                if (p) {
+                    if (!this.canEditPaket(p)) { showToastGlobal('Akses Ditolak', 'Guru hanya dapat mengubah paket buatannya sendiri.', 'error'); return; }
+                    this.formPaket = {
+                        id: p.id, nama: p.nama || '', deskripsi: p.deskripsi || '', aktif: p.aktif !== false,
+                        items: (p.items || []).map(it => {
+                            const a = (this.alatList || []).find(x => x.id === it.alatId);
+                            const kode = (a && a.kodeAlat) || it.kodeAlat || '';
+                            return { alatId: it.alatId, searchAlatQuery: (kode ? kode + ' — ' : '') + ((a && a.namaAlat) || it.namaAlat || ''), jumlah: Number(it.jumlah) || 1 };
+                        })
+                    };
+                } else {
+                    this.formPaket = { id: null, nama: '', deskripsi: '', aktif: true, items: [{ alatId: '', searchAlatQuery: '', jumlah: 1 }] };
+                }
+                this.modalPaket = true;
+            },
+            addPaketItem() {
+                if (this.formPaket.items.length >= MAX_PAKET_ITEMS) { showToastGlobal('Batas Tercapai', 'Maksimal ' + MAX_PAKET_ITEMS + ' jenis alat per paket.', 'error'); return; }
+                this.formPaket.items.push({ alatId: '', searchAlatQuery: '', jumlah: 1 });
+            },
+            removePaketItem(i) { this.formPaket.items.splice(i, 1); },
+            filterPaketAlat(q, idx) {
+                q = (q || '').toLowerCase().trim();
+                const chosen = new Set(this.formPaket.items.map((it, i) => i === idx ? '' : it.alatId).filter(Boolean));
+                return (this.alatList || [])
+                    .filter(a => !chosen.has(a.id) && ((a.kodeAlat || '') + ' ' + (a.namaAlat || '') + ' ' + (a.merk || '')).toLowerCase().includes(q))
+                    .sort((a, b) => String(a.namaAlat).localeCompare(String(b.namaAlat)))
+                    .slice(0, 60);
+            },
+            pickPaketAlat(item, a) {
+                item.alatId = a.id;
+                item.searchAlatQuery = (a.kodeAlat ? a.kodeAlat + ' — ' : '') + a.namaAlat;
+            },
+            async savePaket() {
+                if (this.actionLoading || !this.isStaff) return;
+                const F = this.formPaket;
+                const nama = String(F.nama || '').trim();
+                const desk = String(F.deskripsi || '').trim();
+                if (!nama || nama.length > 100) { showToastGlobal('Validasi Gagal', 'Nama paket wajib diisi (maks. 100 karakter).', 'error'); return; }
+                if (desk.length > 300) { showToastGlobal('Validasi Gagal', 'Deskripsi maksimal 300 karakter.', 'error'); return; }
+                if (!F.items.length || F.items.length > MAX_PAKET_ITEMS) { showToastGlobal('Validasi Gagal', 'Paket harus berisi 1 sampai ' + MAX_PAKET_ITEMS + ' jenis alat.', 'error'); return; }
+                const seen = new Set(), items = [];
+                for (const it of F.items) {
+                    const a = (this.alatList || []).find(x => x.id === it.alatId);
+                    const q = Number(it.jumlah);
+                    if (!a) { showToastGlobal('Validasi Gagal', 'Pilih alat dari daftar (alat yang diarsipkan harus dihapus dari paket).', 'error'); return; }
+                    if (!Number.isInteger(q) || q <= 0 || q > 1000) { showToastGlobal('Validasi Gagal', 'Jumlah "' + a.namaAlat + '" harus bilangan bulat 1–1000.', 'error'); return; }
+                    if (seen.has(a.id)) { showToastGlobal('Validasi Gagal', '"' + a.namaAlat + '" dipilih lebih dari satu kali.', 'error'); return; }
+                    seen.add(a.id);
+                    items.push({ alatId: a.id, kodeAlat: String(a.kodeAlat || ''), namaAlat: String(a.namaAlat || ''), jumlah: q });
+                }
+                this.actionLoading = true;
+                try {
+                    const me = this.currentUser.email.toLowerCase();
+                    const ts = firebase.firestore.FieldValue.serverTimestamp();
+                    const b = db.batch();
+                    if (F.id) {
+                        const old = this.paketList.find(p => p.id === F.id);
+                        if (!old || !this.canEditPaket(old)) throw new Error('Anda tidak berhak mengubah paket ini.');
+                        b.update(db.collection('paket_alat').doc(F.id), { nama, deskripsi: desk, items, aktif: !!F.aktif, updatedAt: ts });
+                        txAudit(b, 'SAVE_PAKET', 'Ubah paket "' + nama + '" (' + items.length + ' jenis alat)' + (F.aktif ? '' : ' — nonaktif'));
+                    } else {
+                        const id = crypto.randomUUID();
+                        b.set(db.collection('paket_alat').doc(id), { id, nama, deskripsi: desk, items, aktif: !!F.aktif, dibuatOleh: me, createdAt: ts, updatedAt: ts });
+                        txAudit(b, 'SAVE_PAKET', 'Buat paket "' + nama + '" (' + items.length + ' jenis alat)');
+                    }
+                    await b.commit();
+                    this.modalPaket = false;
+                    showToastGlobal('Tersimpan', 'Paket "' + nama + '" disimpan.');
+                    await this.loadPaket();
+                } catch (e) {
+                    showToastGlobal('Gagal Menyimpan Paket', friendlyError(e), 'error');
+                } finally {
+                    this.actionLoading = false;
+                }
+            },
+            async deletePaket(p) {
+                if (this.actionLoading || !this.canEditPaket(p)) return;
+                if (!confirm('Hapus paket "' + p.nama + '"? Riwayat peminjaman tidak terpengaruh.')) return;
+                this.actionLoading = true;
+                try {
+                    const b = db.batch();
+                    b.delete(db.collection('paket_alat').doc(p.id));
+                    txAudit(b, 'DELETE_PAKET', 'Hapus paket "' + p.nama + '"');
+                    await b.commit();
+                    showToastGlobal('Terhapus', 'Paket dihapus.');
+                    await this.loadPaket();
+                } catch (e) {
+                    showToastGlobal('Gagal Menghapus', friendlyError(e), 'error');
+                } finally {
+                    this.actionLoading = false;
+                }
+            },
+            // Isi form pinjam dari paket: alat yang habis dilewati, jumlah dibatasi sesuai stok tersedia.
+            terapkanPaket() {
+                const p = (this.paketList || []).find(x => x.id === this.paketPilihId);
+                if (!p) { showToastGlobal('Pilih Paket', 'Pilih paket terlebih dahulu.', 'error'); return; }
+                const items = [], catatan = [];
+                (p.items || []).forEach(it => {
+                    const a = (this.alatList || []).find(x => x.id === it.alatId);
+                    const sisa = a ? Number(a.jumlahTersedia || 0) : 0;
+                    if (!a || sisa <= 0) { catatan.push(it.namaAlat + ' (habis)'); return; }
+                    const q = Math.min(Number(it.jumlah) || 1, sisa);
+                    if (q < Number(it.jumlah)) catatan.push(it.namaAlat + ' (hanya ' + q + ')');
+                    items.push({ alatId: a.id, searchAlatQuery: (a.kodeAlat ? a.kodeAlat + ' — ' : '') + a.namaAlat, jumlah: q });
+                });
+                if (!items.length) { showToastGlobal('Paket Tidak Dapat Dipakai', 'Semua alat dalam paket ini sedang habis.', 'error'); return; }
+                this.formStudentLoan.items = items.slice(0, MAX_PAKET_ITEMS);
+                this.formStudentLoan.paketId = p.id;
+                if (!String(this.formStudentLoan.keperluan || '').trim()) this.formStudentLoan.keperluan = ('Job sheet: ' + p.nama).slice(0, 200);
+                showToastGlobal(catatan.length ? 'Paket Diisi (sebagian)' : 'Paket Diisi', catatan.length ? 'Dilewati/dikurangi: ' + catatan.join(', ') : items.length + ' jenis alat dimasukkan ke form.', catatan.length ? 'error' : 'success');
+            },
+            pakaiPaket(p) {
+                if (p.aktif === false) { showToastGlobal('Paket Nonaktif', 'Paket ini sedang dinonaktifkan.', 'error'); return; }
+                this.openModal('studentLoan');
+                if (Alpine.store('modals').studentLoan) { this.paketPilihId = p.id; this.terapkanPaket(); }
+            },
+
+            // =============================================================
+            // 2. QR ALAT
+            // =============================================================
+            cariAlatByKode(txt) {
+                const raw = String(txt || '').trim();
+                if (!raw) return null;
+                const cands = [raw, raw.split(/[:\/=?#&\s]+/).filter(Boolean).pop() || ''].map(s => s.toLowerCase());
+                for (const c of cands) {
+                    const a = (this.alatList || []).find(x => String(x.kodeAlat || '').trim().toLowerCase() === c);
+                    if (a) return a;
+                }
+                return null;
+            },
+            async openQrScan(mode) {
+                if (!this.isAuthenticated) return;
+                this.qrScan = { open: true, mode, msg: 'Menyiapkan kamera...', err: false, manual: '' };
+                await this.$nextTick();
+                try {
+                    await loadLib(QR_SCAN_SRC, () => window.Html5Qrcode);
+                    qrInstance = new window.Html5Qrcode('qr-reader');
+                    await qrInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 220 } },
+                        txt => this.onQrText(txt), () => { });
+                    this.qrScan.msg = 'Arahkan kamera ke QR pada alat.';
+                } catch (e) {
+                    this.qrScan.err = true;
+                    this.qrScan.msg = 'Kamera tidak dapat dipakai (' + (e && e.message ? e.message : e) + '). Ketik kode alat secara manual di bawah.';
+                }
+            },
+            async closeQrScan() {
+                this.qrScan.open = false;
+                const inst = qrInstance; qrInstance = null;
+                try { if (inst) { if (inst.isScanning) await inst.stop(); inst.clear(); } } catch (e) { /* abaikan */ }
+            },
+            onQrText(txt) {
+                const now = Date.now(), kode = String(txt || '').trim();
+                if (kode === this._lastScan.kode && now - this._lastScan.at < 2000) return;   // cegah baca ganda saat QR masih di depan kamera
+                this._lastScan = { kode, at: now };
+                this.procesKode(kode);
+            },
+            submitQrManual() {
+                const v = String(this.qrScan.manual || '').trim();
+                if (!v) return;
+                this.procesKode(v);
+                this.qrScan.manual = '';
+            },
+            procesKode(txt) {
+                const a = this.cariAlatByKode(txt);
+                if (!a) { this.qrScan.err = true; this.qrScan.msg = 'Kode "' + String(txt).slice(0, 40) + '" tidak dikenal.'; return false; }
+                const mode = this.qrScan.mode;
+                if (mode === 'loan') {
+                    const sisa = Number(a.jumlahTersedia || 0);
+                    if (sisa <= 0) { this.qrScan.err = true; this.qrScan.msg = a.namaAlat + ' — stok habis.'; return false; }
+                    const items = this.formStudentLoan.items;
+                    const ada = items.find(it => it.alatId === a.id);
+                    if (ada) {
+                        if (Number(ada.jumlah) >= sisa) { this.qrScan.err = true; this.qrScan.msg = a.namaAlat + ' — sudah maksimal (' + sisa + ').'; return false; }
+                        ada.jumlah = Number(ada.jumlah || 0) + 1;
+                    } else {
+                        let row = items.find(it => !it.alatId && !String(it.searchAlatQuery || '').trim());
+                        if (!row) {
+                            if (items.length >= MAX_PAKET_ITEMS) { this.qrScan.err = true; this.qrScan.msg = 'Maksimal ' + MAX_PAKET_ITEMS + ' jenis alat per pengajuan.'; return false; }
+                            items.push({ alatId: '', searchAlatQuery: '', jumlah: 1 });
+                            row = items[items.length - 1];
+                        }
+                        this.pickAlat(row, a);
+                    }
+                    this.qrScan.err = false;
+                    this.qrScan.msg = '✔ ' + a.namaAlat + ' ditambahkan. Scan lagi atau tekan Selesai.';
+                } else if (mode === 'cariLoan') {
+                    this.searchLoan = a.namaAlat; this.currentPageLoan = 1; this.closeQrScan();
+                } else {
+                    this.searchAlat = a.kodeAlat; this.currentPageAlat = 1; this.closeQrScan();
+                }
+                if (navigator.vibrate) navigator.vibrate(60);
+                return true;
+            },
+            // Cetak label QR untuk alat yang tampil pada hasil pencarian Inventaris Alat (admin).
+            async cetakLabelQr() {
+                if (!this.isAdmin) { showToastGlobal('Akses Ditolak', 'Hanya admin yang dapat mencetak label QR.', 'error'); return; }
+                const list = this.filteredAlat;
+                if (!list.length) { showToastGlobal('Tidak Ada Data', 'Tidak ada alat untuk dicetak.', 'error'); return; }
+                const w = window.open('', '_blank');          // harus dibuka langsung dari klik agar tidak diblokir pop-up
+                if (!w) { showToastGlobal('Pop-up Diblokir', 'Izinkan pop-up untuk situs ini lalu coba lagi.', 'error'); return; }
+                w.document.write('<p style="font-family:sans-serif;padding:16px">Membuat ' + list.length + ' label QR...</p>');
+                let holder = null;
+                try {
+                    await loadLib(QR_GEN_SRC, () => window.QRCode);
+                    holder = document.createElement('div');
+                    holder.style.cssText = 'position:absolute;left:-9999px;top:0';
+                    document.body.appendChild(holder);
+                    const cells = [];
+                    for (const a of list) {
+                        holder.innerHTML = '';
+                        new window.QRCode(holder, { text: String(a.kodeAlat || ''), width: 200, height: 200, correctLevel: window.QRCode.CorrectLevel.M });
+                        const cv = holder.querySelector('canvas');
+                        const img = holder.querySelector('img');
+                        const src = cv ? cv.toDataURL('image/png') : (img ? img.src : '');
+                        cells.push('<div class="l"><img src="' + src + '" alt=""><div class="k">' + esc(a.kodeAlat) + '</div><div class="n">' + esc(a.namaAlat) + '</div><div class="r">' + esc(a.lokasiRak || '') + '</div></div>');
+                    }
+                    const css = 'body{margin:0;font-family:Arial,sans-serif}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.l{border:1px dashed #94a3b8;border-radius:3mm;padding:3mm;text-align:center;break-inside:avoid;page-break-inside:avoid}.l img{width:30mm;height:30mm}.k{font:bold 11pt monospace;margin-top:1mm}.n{font-size:9pt;line-height:1.2;margin-top:1mm}.r{font-size:8pt;color:#475569;margin-top:1mm}@page{size:A4;margin:8mm}';
+                    const html = '<!doctype html><html><head><meta charset="utf-8"><title>Label QR Alat</title><style>' + css + '</style></head><body><div class="g">' + cells.join('') + '</div><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
+                    w.document.open(); w.document.write(html); w.document.close();
+                } catch (e) {
+                    try { w.close(); } catch (x) { /* abaikan */ }
+                    showToastGlobal('Gagal Membuat Label', e.message || String(e), 'error');
+                } finally {
+                    if (holder && holder.remove) holder.remove();
+                }
+            },
+
+            // =============================================================
+            // 3. PENGINGAT WHATSAPP (admin)
+            // =============================================================
+            waNormalize(hp) {
+                let d = String(hp || '').replace(/[^0-9]/g, '');
+                if (d.startsWith('62')) { /* sudah format internasional */ }
+                else if (d.startsWith('0')) d = '62' + d.slice(1);
+                else if (d.startsWith('8')) d = '62' + d;
+                else return '';
+                return (d.length >= 10 && d.length <= 15) ? d : '';
+            },
+            waUrl(g) {
+                const num = this.waNormalize(g.noHp);
+                if (!num) return '';
+                const lines = g.items.slice(0, 10).map(l => '• ' + l.namaAlat + ' ×' + l.jumlah + ' (batas kembali ' + fmtTgl(l.jatuhTempo) + ')');
+                if (g.items.length > 10) lines.push('• dan ' + (g.items.length - 10) + ' alat lainnya');
+                const msg = [
+                    "Assalamu'alaikum, " + g.nama + ' (' + g.kelas + ').', '',
+                    'Pengingat dari Toolman Bengkel ' + ((this.settings && this.settings.singkatanBengkel) || 'TSM') + ':',
+                    g.terlambat ? 'Alat berikut SUDAH MELEWATI batas pengembalian:' : 'Alat berikut jatuh tempo pengembaliannya hari ini/besok:',
+                    ...lines, '', 'Mohon segera dikembalikan ke bengkel. Terima kasih.'
+                ].join('\n');
+                return 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+            },
+            get reminderGroups() {
+                if (!this.isAdmin) return [];
+                const today = localDateStr();
+                const besok = localDateStr(new Date(Date.now() + 864e5));
+                const map = new Map();
+                (this.loanList || []).forEach(l => {
+                    if (!HOLDING_STATUS.includes(l.status) || !l.jatuhTempo || l.jatuhTempo > besok) return;
+                    const key = String(l.emailPengaju || l.namaPeminjam || l.id).toLowerCase();
+                    if (!map.has(key)) map.set(key, { key, nama: l.namaPeminjam, kelas: l.kelas, noHp: l.noHp || '', items: [], paling: l.jatuhTempo });
+                    const g = map.get(key);
+                    g.items.push(l);
+                    if (l.jatuhTempo < g.paling) g.paling = l.jatuhTempo;
+                    if (!g.noHp && l.noHp) g.noHp = l.noHp;
+                });
+                return [...map.values()].map(g => {
+                    const ringkas = g.items.slice(0, 3).map(l => l.namaAlat + ' ×' + l.jumlah).join('; ') + (g.items.length > 3 ? ' +' + (g.items.length - 3) + ' lainnya' : '');
+                    const gg = { ...g, ringkas, terlambat: g.paling < today };
+                    gg.url = this.waUrl(gg);
+                    return gg;
+                }).sort((a, b) => a.paling.localeCompare(b.paling));
+            },
+            markReminded(key) { this.reminded = { ...this.reminded, [key]: true }; },
 
             // =====================================================================
             // DATA TURUNAN (getter)
@@ -3512,6 +4084,5 @@
         };
     }
 </script>
-<script src="tahap2.js"></script>
 </body>
 </html>
