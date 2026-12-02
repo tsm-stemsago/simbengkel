@@ -1039,7 +1039,7 @@
                     <h3 class="text-sm font-bold uppercase underline mb-3 text-black">
                         LAPORAN BENGKEL <span x-text="(settings.singkatanBengkel || 'TSM').toUpperCase()"></span> 
                         <span x-text="reportFilterType === 'semua' ? '— SEMUA MODUL LENGKAP' : '— ' + getReportTitle(reportFilterType).toUpperCase()"></span>
-                        <span x-show="reportFilterType === 'peminjaman' || reportFilterType === 'penggunaan' || reportFilterType === 'semua'"><br>PERIODE: <span x-text="selectedMonthName.toUpperCase()"></span></span>
+                        <span x-show="reportFilterType === 'peminjaman' || reportFilterType === 'penggunaan' || reportFilterType === 'paket' || reportFilterType === 'semua'"><br>PERIODE: <span x-text="selectedMonthName.toUpperCase()"></span></span>
                     </h3>
                 </div>
 
@@ -1062,6 +1062,7 @@
                                 <option value="penggunaan">2. Penggunaan Bahan</option>
                                 <option value="kondisi_alat">3. Kondisi Inventaris Alat</option>
                                 <option value="stok_opname">4. Inventaris Bahan</option>
+                                <option value="paket">5. Penggunaan Paket Alat</option>
                             </select>
                         </div>
                         <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-2xl text-xs">
@@ -1257,6 +1258,43 @@
                             <button @click="if(currentPageLaporanBahan > 1) currentPageLaporanBahan--" :disabled="currentPageLaporanBahan === 1" class="px-2 py-1 border rounded hover:bg-slate-50 disabled:opacity-50"><i class="fa-solid fa-chevron-left"></i></button>
                             <button @click="if(currentPageLaporanBahan < totalPagesLaporanBahan) currentPageLaporanBahan++" :disabled="currentPageLaporanBahan === totalPagesLaporanBahan || totalPagesLaporanBahan === 0" class="px-2 py-1 border rounded hover:bg-slate-50 disabled:opacity-50"><i class="fa-solid fa-chevron-right"></i></button>
                         </div>
+                    </div>
+                </div>
+
+                <!-- LAPORAN 5: PENGGUNAAN PAKET ALAT (Tahap 4) -->
+                <div x-show="reportFilterType === 'semua' || reportFilterType === 'paket'" class="bg-white rounded-2xl border border-slate-200 overflow-hidden p-5 space-y-3">
+                    <div class="flex justify-between items-center gap-2">
+                        <h4 class="font-bold text-slate-900 text-xs flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-md3-full bg-md3-primary"></span>
+                            <span>5. Rekapitulasi Penggunaan Paket Alat / Job Sheet (Periode: <span x-text="selectedMonthName"></span>)</span>
+                        </h4>
+                        <button type="button" @click="exportPaketToExcel()" class="no-print bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-2 rounded-md3-full text-xs flex items-center space-x-1 shadow transition"><i class="fa-solid fa-file-excel"></i><span class="hidden sm:inline">Export</span></button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 no-print">Dihitung dari transaksi yang sudah disetujui. "Kali dipakai" = jumlah kode TRX. Peminjaman sebelum fitur ini aktif dan peminjaman manual masuk baris "Tanpa paket".</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
+                                <tr><th class="p-3">No</th><th class="p-3">Paket / Job Sheet</th><th class="p-3 text-center">Kali Dipakai</th><th class="p-3 text-center">Peminjam</th><th class="p-3">Kelas</th><th class="p-3 text-center">Total Unit</th><th class="p-3 text-center">Masih Dipinjam</th><th class="p-3 text-center">TRX Terlambat</th><th class="p-3 text-center">Unit Servis/Rusak/Hilang</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <template x-for="(r, index) in reportPaket" :key="r.id || 'manual'">
+                                    <tr>
+                                        <td class="p-3" x-text="index + 1"></td>
+                                        <td class="p-3 font-bold" :class="r.id ? 'text-slate-900' : 'text-slate-500'" x-text="r.nama"></td>
+                                        <td class="p-3 text-center font-bold text-md3-primary" x-text="r.kali"></td>
+                                        <td class="p-3 text-center" x-text="r.peminjam"></td>
+                                        <td class="p-3 text-slate-700" x-text="r.kelas"></td>
+                                        <td class="p-3 text-center font-semibold" x-text="r.unit"></td>
+                                        <td class="p-3 text-center" x-text="r.dipinjam"></td>
+                                        <td class="p-3 text-center font-semibold" :class="r.terlambat > 0 ? 'text-red-600' : 'text-slate-500'" x-text="r.terlambat"></td>
+                                        <td class="p-3 text-center font-semibold" :class="r.bermasalah > 0 ? 'text-amber-700' : 'text-slate-500'" x-text="r.bermasalah"></td>
+                                    </tr>
+                                </template>
+                                <template x-if="reportPaket.length === 0">
+                                    <tr><td colspan="9" class="p-8 text-center text-slate-400 font-medium">Tidak ada transaksi disetujui pada periode bulan ini.</td></tr>
+                                </template>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -3580,6 +3618,12 @@
             exportBahanToExcel() { this.downloadExcel(this.bahanList.map((b,i)=>({No:i+1, Kode:b.kodeBahan, Nama:b.namaBahan, Spesifikasi:b.spesifikasi || '-', Stok:b.stokSistem, Satuan:b.satuan, MinStok:b.minStok ?? 2})), 'Bahan'); },
 
 
+            exportPaketToExcel() {
+                const rows = (this.reportPaket || []).map((r, i) => ({ No: i + 1, Paket: r.nama, 'Kali Dipakai': r.kali, Peminjam: r.peminjam, Kelas: r.kelas, 'Total Unit': r.unit, 'Masih Dipinjam': r.dipinjam, 'Transaksi Terlambat': r.terlambat, 'Unit Servis/Rusak/Hilang': r.bermasalah }));
+                if (!rows.length) { showToastGlobal('Tidak Ada Data', 'Tidak ada pemakaian paket pada periode ini.', 'error'); return; }
+                this.downloadExcel(rows, 'Laporan_Paket_' + this.reportMonth);
+            },
+
             // ---- Tahap 2: paket alat, QR, pengingat WA ----
             paketList: [], paketLoading: false, paketSearch: '', paketPilihId: '', modalPaket: false,
             formPaket: { id: null, nama: '', deskripsi: '', aktif: true, items: [{ alatId: '', searchAlatQuery: '', jumlah: 1 }] },
@@ -4019,6 +4063,35 @@
 
 
             get reportLoans() { if (this.activeTab !== 'laporan') return []; return memo('rl', [this.loanList, this.reportMonth], () => (this.loanList || []).filter(l => this.ymOf(l.tanggalPinjam) === this.reportMonth)); },
+            // Laporan per paket (Tahap 4): hanya transaksi yang sudah disetujui; satu "pemakaian" = satu kode TRX.
+            get reportPaket() {
+                if (this.activeTab !== 'laporan') return [];
+                return memo('rp', [this.loanList, this.paketList, this.reportMonth], () => {
+                    const SAH = ['Dipinjam', 'Kembali Sebagian', 'Dikembalikan'];
+                    const g = new Map();
+                    (this.loanList || []).forEach(l => {
+                        if (!SAH.includes(l.status) || this.ymOf(l.tanggalPinjam) !== this.reportMonth) return;
+                        const pid = l.paketId || '';
+                        if (!g.has(pid)) {
+                            const p = pid ? (this.paketList || []).find(x => x.id === pid) : null;
+                            g.set(pid, { id: pid, nama: pid ? (p ? p.nama : '(paket sudah dihapus)') : 'Tanpa paket (pinjam manual)', trx: new Set(), trxLate: new Set(), peminjam: new Set(), kelas: new Set(), unit: 0, dipinjam: 0, bermasalah: 0 });
+                        }
+                        const r = g.get(pid), trx = l.kodePinjam || l.id;
+                        r.trx.add(trx);
+                        r.peminjam.add(String(l.emailPengaju || l.namaPeminjam || l.id).toLowerCase());
+                        if (l.kelas) r.kelas.add(l.kelas);
+                        r.unit += Number(l.jumlahAwal || l.jumlah || 0);
+                        if (HOLDING_STATUS.includes(l.status)) r.dipinjam += Number(l.jumlah || 0);
+                        let late = false;
+                        if (HOLDING_STATUS.includes(l.status)) late = this.isOverdue(l);
+                        else if (l.status === 'Dikembalikan' && l.jatuhTempo) { const d = this.toDate(l.tanggalKembali); late = !!d && localDateStr(d) > l.jatuhTempo; }
+                        if (late) r.trxLate.add(trx);
+                        (Array.isArray(l.riwayatKembali) ? l.riwayatKembali : []).forEach(x => { if (x && x.kondisi && x.kondisi !== 'Baik') r.bermasalah += Number(x.jumlah || 0); });
+                    });
+                    return [...g.values()].map(r => ({ id: r.id, nama: r.nama, kali: r.trx.size, peminjam: r.peminjam.size, kelas: [...r.kelas].sort().join(', ') || '-', unit: r.unit, dipinjam: r.dipinjam, terlambat: r.trxLate.size, bermasalah: r.bermasalah }))
+                        .sort((a, b) => (a.id === '') - (b.id === '') || b.kali - a.kali || String(a.nama).localeCompare(String(b.nama)));
+                });
+            },
             // Laporan pemakaian bahan: satu baris per bahan, hanya yang sudah DIVALIDASI.
             get reportUsage() {
                 if (this.activeTab !== 'laporan') return [];
@@ -4056,6 +4129,7 @@
                 if (type === 'penggunaan') return 'Rekapitulasi Penggunaan Bahan';
                 if (type === 'kondisi_alat') return 'Laporan Kondisi Inventaris Alat';
                 if (type === 'stok_opname') return 'Laporan Inventaris Bahan';
+                if (type === 'paket') return 'Rekapitulasi Penggunaan Paket Alat';
                 return 'Semua Laporan';
             },
 
