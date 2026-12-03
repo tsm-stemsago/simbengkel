@@ -1495,6 +1495,20 @@
             </div>
         </form>
 
+        <!-- CADANGAN DATA (Tahap 7) -->
+        <div class="space-y-3 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200 text-xs">
+            <h4 class="font-bold text-slate-900"><i class="fa-solid fa-database mr-1.5 text-emerald-700"></i> Cadangan Data</h4>
+            <p class="text-[11px] text-slate-600">Unduh salinan seluruh data (pengguna, alat, bahan, paket, pinjaman, pemakaian, servis<span x-show="backupLogs">, mutasi stok, audit log</span>). <b>JSON</b> = lengkap dan bisa dipulihkan dengan skrip <code>pulihkan-cadangan.js</code>. <b>Excel</b> = untuk dibaca/diarsipkan. Simpan file di Google Drive sekolah, bukan hanya di HP/laptop ini.</p>
+            <label class="flex items-center gap-2 font-semibold text-slate-700"><input type="checkbox" x-model="backupLogs" class="rounded"> Sertakan mutasi stok &amp; audit log (membaca lebih banyak dokumen)</label>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" @click="runBackup('json')" :disabled="backupBusy" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-md3-full shadow transition disabled:opacity-50"><i class="fa-solid fa-file-code mr-1"></i> Unduh JSON</button>
+                <button type="button" @click="runBackup('excel')" :disabled="backupBusy" class="px-4 py-2 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 font-bold rounded-md3-full transition disabled:opacity-50"><i class="fa-solid fa-file-excel mr-1"></i> Unduh Excel</button>
+                <i x-show="backupBusy" class="fa-solid fa-spinner fa-spin text-emerald-700"></i>
+            </div>
+            <p class="text-[11px] text-slate-500">Cadangan terakhir: <b x-text="backupLastLabel()"></b><span x-show="backupInfo"> &middot; <span x-text="backupInfo"></span></span></p>
+            <p class="text-[11px] text-slate-500">Satu kali unduh membaca 1 dokumen per baris data (kuota gratis Firestore: 50.000 baca/hari). Disarankan membuat cadangan tiap minggu / sebelum akhir semester.</p>
+        </div>
+
         <div class="space-y-3 bg-amber-50/60 p-4 rounded-2xl border border-amber-200 text-xs">
             <h4 class="font-bold text-slate-900"><i class="fa-solid fa-users-gear mr-1.5 text-amber-700"></i> Pengguna &amp; Peran (Admin / Guru)</h4>
             <p class="text-[11px] text-slate-600">Email yang tidak terdaftar di sini otomatis berperan <b>Siswa</b>. Daftarkan guru/toolman dengan email sekolahnya.</p>
@@ -3769,7 +3783,89 @@
                 this.downloadExcel(rows, 'Keterlambatan_Siswa_' + this.reportMonth);
             },
 
-            // ---- Tahap 2: paket alat, QR, pengingat WA ----
+// ---- Cadangan data manual (Tahap 7) ----
+            backupBusy: false, backupInfo: '', backupLogs: true,
+            backupLast() { try { return localStorage.getItem('tsmBackupLast') || ''; } catch (e) { return ''; } },
+            backupLastLabel() {
+                const v = this.backupLast(); if (!v) return 'Belum pernah (di perangkat ini)';
+                const d = new Date(v); if (isNaN(d)) return 'Belum pernah (di perangkat ini)';
+                const hari = Math.floor((Date.now() - d.getTime()) / 864e5);
+                return d.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) + ' (' + (hari <= 0 ? 'hari ini' : hari + ' hari lalu') + ')';
+            },
+            _bkSer(v) {
+                if (v === null || v === undefined) return v;
+                const FS = firebase.firestore;
+                if (v instanceof FS.Timestamp) return { __ts: v.toDate().toISOString() };
+                if (v instanceof FS.DocumentReference) return { __ref: v.path };
+                if (Array.isArray(v)) return v.map(x => this._bkSer(x));
+                if (typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { o[k] = this._bkSer(v[k]); }); return o; }
+                return v;
+            },
+            async _bkFetch(name) {
+                const out = []; let last = null;
+                for (;;) {
+                    let q = db.collection(name).orderBy(firebase.firestore.FieldPath.documentId()).limit(500);
+                    if (last) q = q.startAfter(last);
+                    const s = await q.get();
+                    s.forEach(d => out.push({ id: d.id, data: this._bkSer(d.data()) }));
+                    if (s.size < 500) break;
+                    last = s.docs[s.docs.length - 1];
+                }
+                return out;
+            },
+            _bkSave(blob, name) {
+                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+                document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            },
+            async runBackup(format) {
+                if (!this.isAdmin) { showToastGlobal('Akses Ditolak', 'Hanya admin yang dapat membuat cadangan.', 'error'); return; }
+                if (this.backupBusy) return;
+                this.backupBusy = true; this.backupInfo = 'Memulai...';
+                try {
+                    const names = ['users', 'settings', 'katalog', 'alat', 'bahan', 'paket_alat', 'loans', 'usage', 'servis_log'];
+                    if (this.backupLogs) names.push('stok_mutasi', 'audit_logs');
+                    const data = {}, jumlah = {}, galat = {};
+                    for (const n of names) {
+                        this.backupInfo = 'Membaca ' + n + '...';
+                        try { data[n] = await this._bkFetch(n); jumlah[n] = data[n].length; }
+                        catch (e) { galat[n] = e.message || String(e); }
+                    }
+                    const now = new Date(), pad = x => String(x).padStart(2, '0');
+                    const stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '_' + pad(now.getHours()) + pad(now.getMinutes());
+                    const total = Object.values(jumlah).reduce((a, b) => a + b, 0);
+                    if (Object.keys(galat).length) {
+                        showToastGlobal('Cadangan Tidak Lengkap', 'Gagal dibaca: ' + Object.keys(galat).join(', '), 'error');
+                    }
+                    if (total === 0) { this.backupInfo = 'Tidak ada data yang terbaca.'; return; }
+                    if (format === 'excel') {
+                        this.backupInfo = 'Menyusun Excel...';
+                        await this._loadXLSX();
+                        const wb = XLSX.utils.book_new();
+                        const cell = v => {
+                            if (v && typeof v === 'object') { if (v.__ts) return v.__ts; if (v.__ref) return v.__ref; const s = JSON.stringify(v); return s.length > 32000 ? s.slice(0, 32000) : s; }
+                            return v;
+                        };
+                        Object.keys(data).forEach(n => {
+                            if (!data[n].length) return;
+                            const rows = data[n].map(d => { const r = { _id: d.id }; Object.keys(d.data).forEach(k => { r[k] = cell(d.data[k]); }); return r; });
+                            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), n.slice(0, 31));
+                        });
+                        XLSX.writeFile(wb, 'Cadangan_SIMBengkel_' + stamp + '.xlsx');
+                    } else {
+                        const payload = { app: 'SIM Bengkel TSM', format: 1, dibuat: now.toISOString(), oleh: (auth.currentUser && auth.currentUser.email) || '', jumlah, galat, koleksi: data };
+                        this._bkSave(new Blob([JSON.stringify(payload)], { type: 'application/json' }), 'Cadangan_SIMBengkel_' + stamp + '.json');
+                    }
+                    try { localStorage.setItem('tsmBackupLast', now.toISOString()); } catch (e) { /* abaikan */ }
+                    try { const b = db.batch(); txAudit(b, 'BACKUP', 'Cadangan ' + format.toUpperCase() + ': ' + total + ' dokumen' + (Object.keys(galat).length ? ' (gagal: ' + Object.keys(galat).join(',') + ')' : '')); await b.commit(); } catch (e) { console.warn('Audit cadangan:', e.message); }
+                    this.backupInfo = 'Selesai: ' + total + ' dokumen.';
+                    showToastGlobal('Cadangan Selesai', total + ' dokumen diunduh.');
+                } catch (e) {
+                    this.backupInfo = 'Gagal: ' + (e.message || e);
+                    showToastGlobal('Cadangan Gagal', e.message || String(e), 'error');
+                } finally { this.backupBusy = false; }
+            },
+
+                        // ---- Tahap 2: paket alat, QR, pengingat WA ----
             paketList: [], paketLoading: false, paketSearch: '', paketPilihId: '', modalPaket: false,
             formPaket: { id: null, nama: '', deskripsi: '', aktif: true, items: [{ alatId: '', searchAlatQuery: '', jumlah: 1 }] },
             qrScan: { open: false, mode: 'loan', msg: '', err: false, manual: '' },
