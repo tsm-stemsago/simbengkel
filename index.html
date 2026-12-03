@@ -3842,6 +3842,7 @@
                         await this._loadXLSX();
                         const wb = XLSX.utils.book_new();
                         const cell = v => {
+                            if (typeof v === 'string' && v.length > 32000) return v.slice(0, 32000) + ' …[dipotong, lengkap ada di JSON]';
                             if (v && typeof v === 'object') { if (v.__ts) return v.__ts; if (v.__ref) return v.__ref; const s = JSON.stringify(v); return s.length > 32000 ? s.slice(0, 32000) : s; }
                             return v;
                         };
