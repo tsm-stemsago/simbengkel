@@ -1063,6 +1063,7 @@
                                 <option value="kondisi_alat">3. Kondisi Inventaris Alat</option>
                                 <option value="stok_opname">4. Inventaris Bahan</option>
                                 <option value="paket">5. Penggunaan Paket Alat</option>
+                                <option value="telat">6. Riwayat Keterlambatan Siswa</option>
                             </select>
                         </div>
                         <div class="flex items-center space-x-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-2xl text-xs">
@@ -1292,6 +1293,50 @@
                                 </template>
                                 <template x-if="reportPaket.length === 0">
                                     <tr><td colspan="9" class="p-8 text-center text-slate-400 font-medium">Tidak ada transaksi disetujui pada periode bulan ini.</td></tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- LAPORAN 6: RIWAYAT KETERLAMBATAN SISWA (Tahap 6) -->
+                <div x-show="reportFilterType === 'telat'" x-effect="reportFilterType === 'telat' &amp;&amp; reportMonth &amp;&amp; lateRange &amp;&amp; $nextTick(() => ensureLateRange())" class="bg-white rounded-2xl border border-slate-200 overflow-hidden p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                        <h4 class="font-bold text-slate-900 text-xs flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-md3-full bg-md3-primary"></span>
+                            <span>6. Riwayat Keterlambatan &amp; Kerusakan Siswa (Periode: <span x-text="lateRangeLabel"></span>)</span>
+                        </h4>
+                        <div class="no-print flex items-center gap-2 text-xs">
+                            <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2"><span class="font-bold text-slate-700">Rentang:</span>
+                                <select x-model.number="lateRange" class="bg-transparent font-bold focus:outline-none text-slate-800 cursor-pointer"><option value="1">1 bulan</option><option value="3">3 bulan</option><option value="6">6 bulan</option></select>
+                            </label>
+                            <button type="button" @click="ensureLateRange()" :disabled="loanHistoryLoading" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-2xl transition disabled:opacity-50" title="Muat ulang data rentang ini"><i class="fa-solid fa-rotate" :class="loanHistoryLoading ? 'fa-spin' : ''"></i></button>
+                            <button type="button" @click="exportTelatToExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-2 rounded-md3-full flex items-center space-x-1 shadow transition"><i class="fa-solid fa-file-excel"></i><span class="hidden sm:inline">Export</span></button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500"><span x-text="reportTelat.length"></span> dari <span x-text="reportTelat.totalPeminjam || 0"></span> peminjam punya catatan terlambat / servis / rusak / hilang. Dihitung dari transaksi yang sudah disetujui, berdasarkan tanggal pengajuan. Terlambat = dikembalikan setelah tanggal rencana kembali, atau masih dipegang melewati tanggal itu.</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold">
+                                <tr><th class="p-3">No</th><th class="p-3">Nama</th><th class="p-3">Kelas</th><th class="p-3 text-center">Kali Pinjam</th><th class="p-3 text-center">TRX Terlambat</th><th class="p-3 text-center">Total Hari Terlambat</th><th class="p-3 text-center">Masih Terlambat</th><th class="p-3 text-center">Unit Servis/Rusak</th><th class="p-3 text-center">Unit Hilang</th><th class="p-3 text-center no-print">WA</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <template x-for="(r, index) in reportTelat" :key="r.key">
+                                    <tr>
+                                        <td class="p-3" x-text="index + 1"></td>
+                                        <td class="p-3 font-bold text-slate-900" x-text="r.nama"></td>
+                                        <td class="p-3 text-slate-700" x-text="r.kelas"></td>
+                                        <td class="p-3 text-center" x-text="r.kali"></td>
+                                        <td class="p-3 text-center font-bold" :class="r.terlambat > 0 ? 'text-red-600' : 'text-slate-500'" x-text="r.terlambat"></td>
+                                        <td class="p-3 text-center font-semibold" x-text="r.hari"></td>
+                                        <td class="p-3 text-center font-bold" :class="r.masih > 0 ? 'text-red-600' : 'text-slate-500'" x-text="r.masih"></td>
+                                        <td class="p-3 text-center font-semibold" :class="r.servis > 0 ? 'text-amber-700' : 'text-slate-500'" x-text="r.servis"></td>
+                                        <td class="p-3 text-center font-semibold" :class="r.hilang > 0 ? 'text-red-600' : 'text-slate-500'" x-text="r.hilang"></td>
+                                        <td class="p-3 text-center no-print"><template x-if="waNormalize(r.noHp)"><a :href="'https://wa.me/' + waNormalize(r.noHp)" target="_blank" rel="noopener" class="text-emerald-600 hover:underline" title="Buka WhatsApp"><i class="fa-brands fa-whatsapp text-base"></i></a></template></td>
+                                    </tr>
+                                </template>
+                                <template x-if="reportTelat.length === 0">
+                                    <tr><td colspan="10" class="p-8 text-center text-slate-400 font-medium">Tidak ada keterlambatan atau kerusakan pada rentang ini.</td></tr>
                                 </template>
                             </tbody>
                         </table>
@@ -3669,6 +3714,61 @@
                 this.downloadExcel(rows, 'Laporan_Paket_' + this.reportMonth);
             },
 
+// ---- Riwayat keterlambatan siswa (Tahap 6) ----
+            lateRange: 3,
+            lateMonths() {
+                const [y, m] = String(this.reportMonth || localYM()).split('-').map(Number);
+                const n = Math.min(6, Math.max(1, Number(this.lateRange) || 1)), out = [];
+                for (let i = 0; i < n; i++) { const d = new Date(y, m - 1 - i, 1); out.push(localYM(d)); }
+                return out.reverse();
+            },
+            get lateRangeLabel() {
+                const ms = this.lateMonths(), nm = ym => { const [y, m] = ym.split('-'); return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); };
+                return ms.length === 1 ? nm(ms[0]) : nm(ms[0]) + ' s.d. ' + nm(ms[ms.length - 1]);
+            },
+            async ensureLateRange() {
+                if (!this.isAdmin) return;
+                for (const ym of this.lateMonths()) await this.ensureLoanMonth(ym);   // sudah dimuat = tanpa read tambahan
+            },
+            // Hanya transaksi yang sudah disetujui. Hari terlambat dihitung per kode TRX (nilai terbesar di antara barisnya).
+            get reportTelat() {
+                if (this.activeTab !== 'laporan') return [];
+                return memo('rt', [this.loanList, this.reportMonth, this.lateRange], () => {
+                    const SAH = ['Dipinjam', 'Kembali Sebagian', 'Dikembalikan'];
+                    const months = new Set(this.lateMonths()), today = localDateStr();
+                    const dayDiff = (a, b) => Math.round((Date.parse(a + 'T00:00:00') - Date.parse(b + 'T00:00:00')) / 864e5);
+                    const g = new Map();
+                    (this.loanList || []).forEach(l => {
+                        if (!SAH.includes(l.status) || !months.has(this.ymOf(l.tanggalPinjam))) return;
+                        const key = String(l.emailPengaju || l.namaPeminjam || l.id).toLowerCase();
+                        if (!g.has(key)) g.set(key, { key, nama: l.namaPeminjam, kelas: l.kelas || '-', noHp: l.noHp || '', trx: new Set(), late: new Map(), masih: new Set(), servis: 0, hilang: 0 });
+                        const r = g.get(key), trx = l.kodePinjam || l.id;
+                        r.trx.add(trx);
+                        if (!r.noHp && l.noHp) r.noHp = l.noHp;
+                        let hari = 0;
+                        if (HOLDING_STATUS.includes(l.status)) { if (this.isOverdue(l)) { hari = dayDiff(today, l.jatuhTempo); r.masih.add(trx); } }
+                        else if (l.jatuhTempo) { const d = this.toDate(l.tanggalKembali); if (d) { const k = localDateStr(d); if (k > l.jatuhTempo) hari = dayDiff(k, l.jatuhTempo); } }
+                        if (hari > 0) r.late.set(trx, Math.max(r.late.get(trx) || 0, hari));
+                        (Array.isArray(l.riwayatKembali) ? l.riwayatKembali : []).forEach(x => {
+                            if (!x || !x.kondisi || x.kondisi === 'Baik') return;
+                            const n = Number(x.jumlah || 0);
+                            if (x.kondisi === 'Hilang') r.hilang += n; else r.servis += n;
+                        });
+                    });
+                    const all = [...g.values()];
+                    const rows = all.filter(r => r.late.size > 0 || r.servis > 0 || r.hilang > 0)
+                        .map(r => ({ key: r.key, nama: r.nama, kelas: r.kelas, noHp: r.noHp, kali: r.trx.size, terlambat: r.late.size, hari: [...r.late.values()].reduce((a, b) => a + b, 0), masih: r.masih.size, servis: r.servis, hilang: r.hilang }))
+                        .sort((a, b) => b.terlambat - a.terlambat || b.hari - a.hari || b.hilang - a.hilang || String(a.nama).localeCompare(String(b.nama)));
+                    rows.totalPeminjam = all.length;
+                    return rows;
+                });
+            },
+            exportTelatToExcel() {
+                const rows = (this.reportTelat || []).map((r, i) => ({ No: i + 1, Nama: r.nama, Kelas: r.kelas, 'No. HP': r.noHp, 'Kali Pinjam': r.kali, 'TRX Terlambat': r.terlambat, 'Total Hari Terlambat': r.hari, 'Masih Terlambat': r.masih, 'Unit Servis/Rusak': r.servis, 'Unit Hilang': r.hilang }));
+                if (!rows.length) { showToastGlobal('Tidak Ada Data', 'Tidak ada keterlambatan/kerusakan pada rentang ini.', 'error'); return; }
+                this.downloadExcel(rows, 'Keterlambatan_Siswa_' + this.reportMonth);
+            },
+
             // ---- Tahap 2: paket alat, QR, pengingat WA ----
             paketList: [], paketLoading: false, paketSearch: '', paketPilihId: '', modalPaket: false,
             formPaket: { id: null, nama: '', deskripsi: '', aktif: true, items: [{ alatId: '', searchAlatQuery: '', jumlah: 1 }] },
@@ -4175,6 +4275,7 @@
                 if (type === 'kondisi_alat') return 'Laporan Kondisi Inventaris Alat';
                 if (type === 'stok_opname') return 'Laporan Inventaris Bahan';
                 if (type === 'paket') return 'Rekapitulasi Penggunaan Paket Alat';
+                if (type === 'telat') return 'Riwayat Keterlambatan dan Kerusakan Siswa';
                 return 'Semua Laporan';
             },
 
