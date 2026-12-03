@@ -2164,6 +2164,49 @@
             get roleLabel() { return { admin: 'Admin / Toolman', guru: 'Guru / Instruktur', siswa: 'Siswa' }[this.userRole] || 'Siswa'; },
             get moreBadge() { return Number(this.lowStockCount || 0) + (this.isStaff ? Number(this.pendingUsageCount || 0) : 0); },
             get pageTitle() { return { dashboard: 'Beranda', peminjaman: 'Peminjaman alat', paket: 'Paket alat', alat: 'Inventaris alat', opname: 'Inventaris bahan', penggunaan: 'Pemakaian bahan', laporan: 'Laporan dan cetak', audit: 'Audit log' }[this.activeTab] || ''; },
+            // ---- Riwayat halaman (Tahap 5) ----
+            validTab(t) {
+                if (!['dashboard', 'peminjaman', 'paket', 'alat', 'opname', 'penggunaan', 'laporan', 'audit'].includes(t)) return false;
+                return !(['laporan', 'audit'].includes(t) && !this.isAdmin);
+            },
+            hashTab() { try { return decodeURIComponent((location.hash || '').slice(1)); } catch (e) { return ''; } },
+            initialTab() {
+                const h = this.hashTab();
+                const tab = this.validTab(h) ? h : 'dashboard';
+                try { if (location.hash && h !== tab) history.replaceState({ tab }, '', tab === 'dashboard' ? location.pathname + location.search : '#' + tab); } catch (e) { /* abaikan */ }
+                return tab;
+            },
+            syncHistory(t) {
+                if (!this.isAuthenticated) return;
+                if ((this.hashTab() || 'dashboard') === t) return;   // perubahan berasal dari tombol kembali/maju
+                try { history.pushState({ tab: t }, '', '#' + t); } catch (e) { /* abaikan */ }
+            },
+            hasOpenOverlay() {
+                if (this.moreOpen || this.modalPaket || (this.qrScan && this.qrScan.open)) return true;
+                const m = Alpine.store('modals') || {};
+                return Object.entries(m).some(([k, v]) => k === 'confirmDelete' ? !!(v && v.show) : (k === 'profile' ? (v === true && !this.needsProfile) : v === true));
+            },
+            closeOverlays() {
+                this.moreOpen = false; this.modalPaket = false;
+                if (this.qrScan && this.qrScan.open) this.closeQrScan();
+                const m = Alpine.store('modals') || {};
+                Object.keys(m).forEach(k => {
+                    if (k === 'confirmDelete') { if (m[k]) m[k].show = false; }
+                    else if (k === 'profile') { if (!this.needsProfile) m[k] = false; }
+                    else if (m[k] === true) m[k] = false;
+                });
+            },
+            onPopState() {
+                if (!this.isAuthenticated) return;
+                if (this.hasOpenOverlay()) {
+                    this.closeOverlays();   // kembali = tutup jendela dulu, tetap di tab yang sama
+                    try { history.pushState({ tab: this.activeTab }, '', '#' + this.activeTab); } catch (e) { /* abaikan */ }
+                    return;
+                }
+                const h = this.hashTab() || 'dashboard';
+                this.activeTab = this.validTab(h) ? h : 'dashboard';
+                window.scrollTo(0, 0);
+            },
             go(tab) { this.activeTab = tab; this.moreOpen = false; window.scrollTo(0, 0); },
             // =====================================================================
             // INISIALISASI & AUTENTIKASI
@@ -2181,6 +2224,8 @@
 
                 try {
                     this.$watch('activeTab', t => this.onTabChange(t));
+                    this.$watch('activeTab', t => this.syncHistory(t));
+                    window.addEventListener('popstate', () => this.onPopState());
                     this.$watch('loanMonth', m => { this.currentPageLoan = 1; this.ensureLoanMonth(m); });
                     this.$watch('usageMonth', m => { this.currentPageUsage = 1; this.ensureUsageMonth(m); });
                     this.$watch('reportMonth', m => { if (this.activeTab === 'laporan') { this.ensureLoanMonth(m); this.ensureUsageMonth(m); } });
@@ -2232,7 +2277,7 @@
                         return;
                     }
 
-                    this.activeTab = 'dashboard';
+                    this.activeTab = this.initialTab();
                     this.isAuthenticated = true;
                     if (this.isStaff) this.resetIdleTimer();
                     this.setupFirestoreListeners();
